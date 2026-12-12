@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Fantasy Football Metrics Lab</title>
+<meta name="claude:search" content="Fantasy football analytics dashboard. Import weekly NFL player stats CSV files after each game week and it computes advanced metrics such as target share, air yards share, WOPR, RACR, opportunity per game, boom rate and scoring trends. Sortable, filterable tables with sparklines. Resembles nflverse-based tools.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+--bg:#f6f7f4;--card:#fff;--ink:#16201a;--mut:#667068;--line:#dfe3dc;--acc:#1f7a4d;--acc2:#e8f3ec;--up:#1f7a4d;--dn:#b3382c}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#0f1511;--card:#171f19;--ink:#e8eee9;--mut:#93a097;--line:#2a352d;--acc:#4cc888;--acc2:#1d2e24;--up:#4cc888;--dn:#ef7b6d}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#0f1511;--card:#171f19;--ink:#e8eee9;--mut:#93a097;--line:#2a352d;--acc:#4cc888;--acc2:#1d2e24;--up:#4cc888;--dn:#ef7b6d}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:1200px;margin:0 auto;padding:20px 14px 48px}
+h1{font-size:24px;margin:0 0 2px}
+.sub{color:var(--mut);margin:0 0 16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:14px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+button,select,input,textarea{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:7px 11px}
+button{cursor:pointer}button.p{background:var(--acc);color:#fff;border-color:var(--acc)}
+button.on{background:var(--acc2);border-color:var(--acc);color:var(--acc);font-weight:600}
+textarea{width:100%;min-height:90px;font:12px ui-monospace,monospace}
+.tw{overflow-x:auto;border:1px solid var(--line);border-radius:10px}
+table{border-collapse:collapse;width:100%;min-width:900px;font-size:13.5px}
+th,td{padding:7px 9px;text-align:right;white-space:nowrap;border-bottom:1px solid var(--line)}
+th{position:sticky;top:0;background:var(--card);cursor:pointer;color:var(--mut);font-weight:600;user-select:none}
+th:first-child,td:first-child{text-align:left}
+th.s{color:var(--acc)}
+tr:hover td{background:var(--acc2)}
+.pos{display:inline-block;font-size:11px;padding:1px 6px;border-radius:6px;background:var(--acc2);color:var(--acc);margin-left:6px}
+.up{color:var(--up)}.dn{color:var(--dn)}
+.note{color:var(--mut);font-size:13px}
+details summary{cursor:pointer;font-weight:600}
+.pill{font-size:12px;color:var(--mut)}
+</style>
+</head>
+<body>
+<main>
+<h1>Fantasy Football Metrics Lab</h1>
+<p class="sub">Usage, efficiency and consistency metrics, refreshed automatically after each game week. Data from <a href="https://github.com/nflverse/nflverse-data" style="color:var(--acc)">nflverse</a> (CC BY 4.0).</p>
+
+<div class="card">
+<details id="imp">
+<summary>1 · Update data after each game week</summary>
+<p class="note">Download the latest weekly player-stats CSV (for example nflverse’s <b>stats_player_week_2026.csv</b>) and add it here. Rows are matched by season, week and player, so re-importing the same file or an updated one replaces old rows instead of duplicating them. Data is saved in this browser.</p>
+<div class="row"><input type="file" id="file" accept=".csv,text/csv"><button id="demo">Load demo data</button><button id="clear">Clear all data</button></div>
+<p class="note">Or paste CSV text:</p>
+<textarea id="paste" placeholder="player_display_name,position,recent_team,season,week,targets,receptions,receiving_yards,receiving_air_yards,carries,rushing_yards,fantasy_points_ppr,..."></textarea>
+<div class="row" style="margin-top:8px"><button class="p" id="go">Import pasted CSV</button><span id="msg" class="pill"></span></div>
+</details>
+</div>
+
+<div class="card">
+<div class="row" id="ctl">
+<span class="pill">Position</span><span id="posb" class="row" style="gap:6px"></span>
+<span class="pill">Window</span>
+<select id="win"><option value="0">Season to date</option><option value="3">Last 3 weeks</option><option value="5">Last 5 weeks</option></select>
+<select id="season"></select>
+<input id="q" placeholder="Search player or team" style="flex:1;min-width:140px">
+<span class="pill" id="info"></span>
+</div>
+</div>
+
+<div class="tw"><table id="t"><thead></thead><tbody></tbody></table></div>
+
+<div class="card" style="margin-top:14px">
+<details><summary>How the metrics work</summary>
+<p class="note"><b>Tgt%</b> = player targets ÷ team targets (computed from imported data, so import the full league file for accurate shares). <b>AY%</b> = share of team air yards. <b>WOPR</b> = 1.5 × Tgt% + 0.7 × AY%, a strong predictor of receiving opportunity. <b>RACR</b> = receiving yards ÷ air yards (efficiency). <b>Opp/G</b> = carries + targets (+ pass attempts for QBs are tracked separately as Att/G). <b>Trend</b> = last 3 games PPG minus window PPG. <b>Boom%</b> = share of games with 20+ PPR points; <b>Bust%</b> = under 8. <b>σ</b> = standard deviation of weekly points (lower is steadier). <b>EPA/G</b> sums passing, rushing and receiving EPA when those columns exist.</p>
+<p class="note">A static page can’t pull live scores by itself. For fully automatic updates, a small scheduled job that downloads the CSV after each game and feeds this same format would be the next step.</p>
+</details></div>
+</main>
+
+<script>
+(function(){
+var KEY="ffml_rows_v1",rows=[],sortK="ppg",sortD=-1,posF="ALL";
+var AL={name:["player_display_name","player_name","name"],pos:["position","pos"],team:["recent_team","team"],season:["season"],week:["week"],
+tgt:["targets"],rec:["receptions"],recy:["receiving_yards"],air:["receiving_air_yards"],car:["carries"],rushy:["rushing_yards"],att:["attempts"],
+ppr:["fantasy_points_ppr","ppr"],pe:["passing_epa"],re:["rushing_epa"],ce:["receiving_epa"]};
+function $(i){return document.getElementById(i)}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(rows))}catch(e){}}
+function load(){try{var s=localStorage.getItem(KEY);if(s)rows=JSON.parse(s)||[]}catch(e){rows=[]}}
+function csv(t){var o=[],r=[],f="",q=false,i,c;for(i=0;i<t.length;i++){c=t[i];
+if(q){if(c=='"'){if(t[i+1]=='"'){f+='"';i++}else q=false}else f+=c}
+else if(c=='"')q=true;else if(c==","){r.push(f);f=""}
+else if(c=="\n"||c=="\r"){if(c=="\r"&&t[i+1]=="\n")i++;r.push(f);f="";if(r.length>1||r[0]!=="")o.push(r);r=[]}else f+=c}
+if(f!==""||r.length){r.push(f);o.push(r)}return o}
+function imp(text){
+var d=csv(text.trim());if(d.length<2){$("msg").textContent="No rows found.";return}
+var h=d[0].map(function(x){return x.trim().toLowerCase()}),ix={};
+for(var k in AL){for(var j=0;j<AL[k].length;j++){var p=h.indexOf(AL[k][j]);if(p>=0){ix[k]=p;break}}}
+if(ix.name==null||ix.week==null){$("msg").textContent="Need at least player name and week columns.";return}
+var map={},n=0;rows.forEach(function(r){map[r.s+"|"+r.w+"|"+r.n]=r});
+function num(a,k){var v=ix[k]==null?0:parseFloat(a[ix[k]]);return isFinite(v)?v:0}
+for(var i=1;i<d.length;i++){var a=d[i],pos=(ix.pos!=null?a[ix.pos]:"")||"";
+if(["QB","RB","WR","TE"].indexOf(pos)<0)continue;
+var wk=num(a,"week");if(!wk)continue;
+var r={n:a[ix.name],p:pos,t:(ix.team!=null?a[ix.team]:"")||"FA",s:ix.season!=null?num(a,"season"):new Date().getFullYear(),w:wk,
+tg:num(a,"tgt"),rc:num(a,"rec"),ry:num(a,"recy"),ay:num(a,"air"),ca:num(a,"car"),uy:num(a,"rushy"),at:num(a,"att"),pt:num(a,"ppr"),
+ep:num(a,"pe")+num(a,"re")+num(a,"ce")};
+map[r.s+"|"+r.w+"|"+r.n]=r;n++}
+rows=Object.keys(map).map(function(k){return map[k]});save();
+$("msg").textContent="Imported "+n+" player-weeks. Total stored: "+rows.length+".";init()}
+function demo(){
+var teams=["AAA","BBB","CCC","DDD"],out=["n,p,t,s,w,tg,rc,ry,ay,ca,uy,at,pt,ep"],seed=7;
+function rnd(){seed=(seed*9301+49297)%233280;return seed/233280}
+var pl=[];teams.forEach(function(t,ti){pl.push(["Demo QB "+(ti+1),"QB",t]);
+for(var k=1;k<=3;k++)pl.push(["Demo WR "+(ti*3+k),"WR",t]);
+pl.push(["Demo TE "+(ti+1),"TE",t]);pl.push(["Demo RB "+(ti*2+1),"RB",t]);pl.push(["Demo RB "+(ti*2+2),"RB",t])});
+var nr=[];
+for(var w=1;w<=8;w++)pl.forEach(function(p,i){var r={n:p[0],p:p[1],t:p[2],s:2026,w:w,tg:0,rc:0,ry:0,ay:0,ca:0,uy:0,at:0,pt:0,ep:0};
+var b=(i%9)+1;
+if(p[1]=="WR"){r.tg=Math.round(4+rnd()*8+(4-b%4));r.rc=Math.round(r.tg*(.55+rnd()*.2));r.ay=Math.round(r.tg*(8+rnd()*6));r.ry=Math.round(r.rc*(9+rnd()*7));r.pt=r.rc+r.ry/10+(rnd()<.18?6:0);r.ep=(rnd()-.4)*4}
+else if(p[1]=="TE"){r.tg=Math.round(3+rnd()*6);r.rc=Math.round(r.tg*(.6+rnd()*.2));r.ay=Math.round(r.tg*(6+rnd()*4));r.ry=Math.round(r.rc*(8+rnd()*5));r.pt=r.rc+r.ry/10+(rnd()<.12?6:0);r.ep=(rnd()-.4)*3}
+else if(p[1]=="RB"){r.ca=Math.round(5+rnd()*14);r.uy=Math.round(r.ca*(3.2+rnd()*2.2));r.tg=Math.round(rnd()*5);r.rc=Math.round(r.tg*.75);r.ry=Math.round(r.rc*6);r.ay=Math.round(r.tg*2);r.pt=r.rc+(r.uy+r.ry)/10+(rnd()<.2?6:0);r.ep=(rnd()-.4)*4}
+else{r.at=Math.round(26+rnd()*14);r.ca=Math.round(rnd()*6);r.uy=Math.round(r.ca*4);r.pt=10+rnd()*16;r.ep=(rnd()-.3)*12}
+r.pt=Math.round(r.pt*10)/10;r.ry=r.ry||0;nr.push(r)});
+rows=nr;save();$("msg").textContent="Loaded fictional demo data (not real NFL stats).";init()}
+function sd(a){if(a.length<2)return 0;var m=a.reduce(function(x,y){return x+y},0)/a.length;
+return Math.sqrt(a.reduce(function(x,y){return x+(y-m)*(y-m)},0)/(a.length-1))}
+function sum(a,k){return a.reduce(function(x,y){return x+y[k]},0)}
+function calc(){
+var S=+$("season").value,W=+$("win").value,q=$("q").value.toLowerCase();
+var rs=rows.filter(function(r){return r.s===S});
+var maxW=rs.reduce(function(m,r){return Math.max(m,r.w)},0);
+var minW=W?maxW-W+1:0;rs=rs.filter(function(r){return r.w>=minW});
+var tt={};rs.forEach(function(r){var k=r.t+"|"+r.w;var o=tt[k]||(tt[k]={tg:0,ay:0});o.tg+=r.tg;o.ay+=r.ay});
+var by={};rs.forEach(function(r){(by[r.n]||(by[r.n]=[])).push(r)});
+var all=rows.filter(function(r){return r.s===S});var byAll={};all.forEach(function(r){(byAll[r.n]||(byAll[r.n]=[])).push(r)});
+var out=[];
+Object.keys(by).forEach(function(n){var g=by[n].sort(function(a,b){return a.w-b.w}),f=g[g.length-1];
+if(posF!="ALL"&&f.p!=posF)return;
+if(q&&(n.toLowerCase().indexOf(q)<0&&f.t.toLowerCase().indexOf(q)<0))return;
+var pts=g.map(function(r){return r.pt}),G=g.length,tT=0,tA=0;
+g.forEach(function(r){var t=tt[r.t+"|"+r.w]||{tg:0,ay:0};tT+=t.tg;tA+=t.ay});
+var tg=sum(g,"tg"),ay=sum(g,"ay"),ca=sum(g,"ca"),at=sum(g,"at");
+var ts=tT?tg/tT:0,as=tA?ay/tA:0,l3=pts.slice(-3),ppg=sum(g,"pt")/G;
+var l3a=l3.reduce(function(x,y){return x+y},0)/l3.length;
+out.push({n:n,p:f.p,t:f.t,G:G,ppg:ppg,l3:l3a,tr:l3a-ppg,tgg:tg/G,ts:ts,as:as,wopr:1.5*ts+.7*as,
+racr:ay>0?sum(g,"ry")/ay:null,cg:ca/G,og:(ca+tg)/G,ypt:(ca+sum(g,"rc"))?(sum(g,"uy")+sum(g,"ry"))/(ca+sum(g,"rc")):0,
+ag:at/G,epa:sum(g,"ep")/G,boom:pts.filter(function(x){return x>=20}).length/G,bust:pts.filter(function(x){return x<8}).length/G,sd:sd(pts),sp:pts,tot:sum(g,"pt")})});
+return out}
+var COLS=[["n","Player"],["G","G"],["ppg","PPG"],["l3","L3 PPG"],["tr","Trend"],["tgg","Tgt/G"],["ts","Tgt%"],["as","AY%"],["wopr","WOPR"],["racr","RACR"],
+["cg","Car/G"],["og","Opp/G"],["ag","Att/G"],["ypt","Y/Touch"],["epa","EPA/G"],["boom","Boom%"],["bust","Bust%"],["sd","σ"],["sp","Form"]];
+function fmt(k,v){if(v==null)return "–";
+if(k=="ts"||k=="as"||k=="boom"||k=="bust")return (v*100).toFixed(0)+"%";
+if(k=="racr"||k=="wopr")return v.toFixed(2);
+if(k=="G")return v;return v.toFixed(1)}
+function spark(a){if(a.length<2)return "";var w=70,h=20,mx=Math.max.apply(null,a.concat([1])),pts=a.map(function(v,i){return (i/(a.length-1)*w).toFixed(1)+","+(h-2-(v/mx)*(h-4)).toFixed(1)}).join(" ");
+return '<svg width="'+w+'" height="'+h+'" viewBox="0 0 '+w+' '+h+'"><polyline points="'+pts+'" fill="none" stroke="currentColor" stroke-width="1.6" style="color:var(--acc)"/></svg>'}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+function render(){
+var d=calc();d.sort(function(a,b){var x=a[sortK],y=b[sortK];if(sortK=="n")return sortD*x.localeCompare(y);return sortD*((x==null?-1:x)-(y==null?-1:y))});
+$("t").tHead.innerHTML="<tr>"+COLS.map(function(c){return '<th data-k="'+c[0]+'"'+(c[0]==sortK?' class="s"':"")+'>'+c[1]+(c[0]==sortK?(sortD>0?" ▲":" ▼"):"")+"</th>"}).join("")+"</tr>";
+$("t").tBodies[0].innerHTML=d.length?d.map(function(r){return "<tr>"+COLS.map(function(c){var k=c[0];
+if(k=="n")return "<td>"+esc(r.n)+'<span class="pos">'+r.p+"</span> <span class='pill'>"+esc(r.t)+"</span></td>";
+if(k=="sp")return "<td>"+spark(r.sp)+"</td>";
+if(k=="tr")return '<td class="'+(r.tr>=0?"up":"dn")+'">'+(r.tr>=0?"+":"")+r.tr.toFixed(1)+"</td>";
+return "<td>"+fmt(k,r[k])+"</td>"}).join("")+"</tr>"}).join(""):'<tr><td colspan="'+COLS.length+'" style="text-align:left;padding:18px">No data yet. Open “Update data”, import a weekly CSV, or load the demo.</td></tr>';
+var ws=rows.filter(function(r){return r.s==+$("season").value}).reduce(function(m,r){return Math.max(m,r.w)},0);
+$("info").textContent=rows.length?(d.length+" players · through week "+ws):""}
+function init(){
+var ss=[];rows.forEach(function(r){if(ss.indexOf(r.s)<0)ss.push(r.s)});ss.sort(function(a,b){return b-a});
+var cur=$("season").value;$("season").innerHTML=ss.length?ss.map(function(s){return "<option>"+s+"</option>"}).join(""):"<option>"+new Date().getFullYear()+"</option>";
+if(cur&&ss.indexOf(+cur)>=0)$("season").value=cur;
+$("imp").open=!rows.length;render()}
+$("posb").innerHTML=["ALL","QB","RB","WR","TE"].map(function(p){return '<button data-p="'+p+'"'+(p=="ALL"?' class="on"':"")+">"+p+"</button>"}).join("");
+$("posb").onclick=function(e){var p=e.target.getAttribute("data-p");if(!p)return;posF=p;[].forEach.call($("posb").children,function(b){b.className=b.getAttribute("data-p")==p?"on":""});render()};
+$("t").tHead.onclick=function(e){var k=e.target.getAttribute("data-k");if(!k)return;if(k=="sp")return;sortD=sortK==k?-sortD:(k=="n"?1:-1);sortK=k;render()};
+["win","season","q"].forEach(function(i){$(i).oninput=render});
+$("go").onclick=function(){imp($("paste").value)};
+$("file").onchange=function(e){var f=e.target.files[0];if(!f)return;var r=new FileReader();r.onload=function(){imp(r.result)};r.readAsText(f)};
+$("demo").onclick=demo;
+$("clear").onclick=function(){if($("clear").dataset.c!="1"){$("clear").dataset.c="1";$("clear").textContent="Click again to confirm";setTimeout(function(){$("clear").dataset.c="";$("clear").textContent="Clear all data"},3000);return}
+rows=[];save();$("clear").dataset.c="";$("clear").textContent="Clear all data";$("msg").textContent="Cleared.";init()};
+load();init();
+fetch("data/player_stats.csv",{cache:"no-store"}).then(function(r){return r.ok?r.text():Promise.reject()}).then(function(t){
+if(t.length<200)return;rows=[];imp(t);$("msg").textContent="Loaded the latest data automatically ("+rows.length+" player-weeks).";$("imp").open=false}).catch(function(){});
+})();
+</script>
+</body>
+</html>
