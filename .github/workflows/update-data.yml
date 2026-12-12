@@ -23,15 +23,20 @@ jobs:
           if [ "$MONTH" -lt 3 ]; then SEASON=$((YEAR-1)); else SEASON=$YEAR; fi
           echo "Season: $SEASON"
 
-          curl -sf -H "Authorization: Bearer $GH_TOKEN" \
-            https://api.github.com/repos/nflverse/nflverse-data/releases/tags/player_stats > release.json
-
-          URL=$(jq -r --arg re "^(stats_player_week|player_stats)_${SEASON}\\.csv$" \
-            '[.assets[] | select(.name | test($re))][0].browser_download_url // empty' release.json)
+          URL=""
+          for TAG in stats_player player_stats; do
+            echo "Checking release: $TAG"
+            curl -sf -H "Authorization: Bearer $GH_TOKEN" \
+              https://api.github.com/repos/nflverse/nflverse-data/releases/tags/$TAG > release.json || { echo "No release named $TAG"; continue; }
+            FOUND=$(jq -r --arg re "^(stats_player_week|player_stats)_${SEASON}\\.csv$" \
+              '[.assets[] | select(.name | test($re))][0].browser_download_url // empty' release.json)
+            if [ -n "$FOUND" ]; then URL="$FOUND"; break; fi
+            echo "No match in $TAG. Files mentioning $SEASON:"
+            jq -r '.assets[].name' release.json | grep "$SEASON" | head -20 || true
+          done
 
           if [ -z "$URL" ]; then
-            echo "Could not find a ${SEASON} weekly CSV. Files in the release:"
-            jq -r '.assets[].name' release.json | head -50
+            echo "Could not find a ${SEASON} weekly CSV in either release."
             exit 1
           fi
 
