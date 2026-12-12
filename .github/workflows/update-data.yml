@@ -1,0 +1,53 @@
+name: Update fantasy data
+
+on:
+  schedule:
+    - cron: "0 11 * * *"
+  workflow_dispatch: {}
+
+permissions:
+  contents: write
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Download latest weekly player stats from nflverse
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -e
+          MONTH=$(date -u +%-m); YEAR=$(date -u +%Y)
+          if [ "$MONTH" -lt 3 ]; then SEASON=$((YEAR-1)); else SEASON=$YEAR; fi
+          echo "Season: $SEASON"
+
+          curl -sf -H "Authorization: Bearer $GH_TOKEN" \
+            https://api.github.com/repos/nflverse/nflverse-data/releases/tags/player_stats > release.json
+
+          URL=$(jq -r --arg re "^(stats_player_week|player_stats)_${SEASON}\\.csv$" \
+            '[.assets[] | select(.name | test($re))][0].browser_download_url // empty' release.json)
+
+          if [ -z "$URL" ]; then
+            echo "Could not find a ${SEASON} weekly CSV. Files in the release:"
+            jq -r '.assets[].name' release.json | head -50
+            exit 1
+          fi
+
+          echo "Downloading $URL"
+          mkdir -p data
+          curl -sfL "$URL" -o data/player_stats.csv
+          wc -l data/player_stats.csv
+
+      - name: Save changes
+        run: |
+          git config user.name "github-actions"
+          git config user.email "actions@github.com"
+          git add data/player_stats.csv
+          if git diff --cached --quiet; then
+            echo "No new data."
+          else
+            git commit -m "Update player stats"
+            git push
+          fi
