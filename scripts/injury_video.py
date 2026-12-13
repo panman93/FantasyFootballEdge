@@ -116,13 +116,22 @@ def main():
     for r in get(NFLVERSE + f"injuries/injuries_{season}.csv"):
         if r["week"] == week and r["game_type"] == "REG" and r["report_status"] in ORDER:
             status[r["gsis_id"]] = (r["report_status"], r["report_primary_injury"])
-    latest = {}
+    # Injured reserve: announce only players who moved there in the past week.
+    codes = ("R01", "R40", "R48")
+    history = collections.defaultdict(dict)
     for r in get(NFLVERSE + f"weekly_rosters/roster_weekly_{season}.csv"):
-        if r["gsis_id"] and int(r["week"]) >= int(latest.get(r["gsis_id"], {"week": 0})["week"]):
-            latest[r["gsis_id"]] = r
-    for pid, r in latest.items():
-        if r["status_description_abbr"] in ("R01", "R40", "R48"):
+        if r["gsis_id"]:
+            history[r["gsis_id"]][int(r["week"])] = r["status_description_abbr"] in codes
+    # The newest roster week available, up to the upcoming game week.
+    current = min(int(week), max(w for weeks in history.values() for w in weeks))
+    for pid, weeks in history.items():
+        if not any(weeks.values()):
+            continue
+        before = [w for w in weeks if w < current]
+        if weeks.get(current) and before and not weeks[max(before)]:
             status[pid] = ("Injured reserve", status.get(pid, ("", ""))[1])
+        elif weeks[max(weeks)]:
+            status.pop(pid, None)  # already on injured reserve: old news
 
     listed = sorted((p for p in top if p in status),
                     key=lambda p: (status[p][0] == "Injured reserve", -ppg[p]))
@@ -133,7 +142,7 @@ def main():
     draw.text((36, 250), "Top fantasy scorers", font=font(44, True), fill=INK)
     counts = collections.Counter(status[p][0] for p in listed)
     for i, name in enumerate(ORDER):
-        draw.text((36, 350 + i * 70), f"{name}: {counts[name]}", font=font(36, True), fill=COLORS[name])
+        draw.text((36, 350 + i * 70), ("New to injured reserve" if name == "Injured reserve" else name) + f": {counts[name]}", font=font(36, True), fill=COLORS[name])
     draw.text((36, 700), f"Among the top {len(top)} by PPR points per game", font=font(24), fill=MUTED)
     draw.text((36, 740), "Data: nflverse (CC BY 4.0)", font=font(24), fill=MUTED)
     slides.append(image)
@@ -154,8 +163,7 @@ def main():
             line = state + (f" · {part}" if part else "")
             said = {"Out": "is out", "Doubtful": "is doubtful", "Questionable": "is questionable",
                     "Injured reserve": "is on injured reserve"}[state]
-            reason = f" Listed injury: {part.lower()}." if part else ""
-            lines.append(f"{name}, {TEAMS.get(team, team)} {POSITIONS[pos]}, {said}.{reason}")
+            lines.append(f"{name}, {TEAMS.get(team, team)} {POSITIONS[pos]}, {said}.")
             draw.text((56, y + 106), line, font=fit(draw, line, 28, W - 110, True), fill=COLORS[state])
         slides.append(image)
         scripts.append(" ".join(lines))
