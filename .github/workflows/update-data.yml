@@ -45,11 +45,38 @@ jobs:
           curl -sfL "$URL" -o data/player_stats.csv
           wc -l data/player_stats.csv
 
+      - name: Download snap counts and injury reports
+        run: |
+          python3 - <<'PY'
+          import csv, io, datetime, urllib.request
+          now = datetime.datetime.now(datetime.timezone.utc)
+          season = now.year - 1 if now.month < 3 else now.year
+          base = "https://github.com/nflverse/nflverse-data/releases/download/"
+          def get(path):
+              text = urllib.request.urlopen(base + path, timeout=120).read().decode("utf-8")
+              return list(csv.DictReader(io.StringIO(text)))
+          def save(name, header, rows):
+              with open("data/" + name, "w", newline="") as f:
+                  w = csv.writer(f)
+                  w.writerow(header)
+                  w.writerows(rows)
+              print(name, len(rows))
+          ids = {r["pfr_id"]: r["gsis_id"] for r in get("players/players.csv") if r["pfr_id"] and r["gsis_id"]}
+          save("snaps.csv", ["player_id", "week", "pct"],
+               [(ids[r["pfr_player_id"]], r["week"], r["offense_pct"])
+                for r in get(f"snap_counts/snap_counts_{season}.csv")
+                if r["pfr_player_id"] in ids and r["position"] in ("QB", "RB", "FB", "WR", "TE") and r["game_type"] == "REG"])
+          save("injuries.csv", ["player_id", "week", "status"],
+               [(r["gsis_id"], r["week"], r["report_status"])
+                for r in get(f"injuries/injuries_{season}.csv")
+                if r["report_status"] and r["game_type"] == "REG"])
+          PY
+
       - name: Save changes
         run: |
           git config user.name "github-actions"
           git config user.email "actions@github.com"
-          git add data/player_stats.csv
+          git add data/player_stats.csv data/snaps.csv data/injuries.csv
           if git diff --cached --quiet; then
             echo "No new data."
           else
