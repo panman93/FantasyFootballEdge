@@ -70,13 +70,25 @@ jobs:
                [(r["gsis_id"], r["week"], r["report_status"])
                 for r in get(f"injuries/injuries_{season}.csv")
                 if r["report_status"] and r["game_type"] == "REG"])
+          latest = {}
+          for r in get(f"weekly_rosters/roster_weekly_{season}.csv"):
+              if r["gsis_id"] and (r["gsis_id"] not in latest or int(r["week"]) >= int(latest[r["gsis_id"]]["week"])):
+                  latest[r["gsis_id"]] = r
+          codes = {"R01": "IR", "R40": "IR", "R48": "IR-R", "R04": "PUP"}
+          others = {"RES": "RES", "SUS": "SUS", "DEV": "PS", "CUT": "CUT", "RET": "RET"}
+          rows = []
+          for pid, r in latest.items():
+              tag = codes.get(r["status_description_abbr"]) or others.get(r["status"])
+              if tag and r["position"] in ("QB", "RB", "FB", "WR", "TE"):
+                  rows.append((pid, tag))
+          save("status.csv", ["player_id", "status"], sorted(rows))
           PY
 
       - name: Save changes
         run: |
           git config user.name "github-actions"
           git config user.email "actions@github.com"
-          git add data/player_stats.csv data/snaps.csv data/injuries.csv
+          git add data/player_stats.csv data/snaps.csv data/injuries.csv data/status.csv
           if git diff --cached --quiet; then
             echo "No new data."
           else
