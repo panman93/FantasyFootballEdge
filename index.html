@@ -71,6 +71,7 @@ details summary{cursor:pointer;font-weight:600}
 .eq{font:12.5px/1.7 ui-monospace,monospace;background:var(--alt);border:1px solid var(--line);border-radius:8px;padding:8px 10px;overflow-wrap:anywhere}
 .sn{display:none}
 @media (max-width:640px){#t{font-size:12px}#t th,#t td{padding:5px 5px}#t .nm{font-size:11.5px}#t .fn{display:none}#t .sn{display:inline-block;max-width:88px;overflow:hidden;text-overflow:ellipsis;vertical-align:bottom}#t tr.cols th[data-k^=proj]{white-space:normal;min-width:50px;max-width:56px;line-height:1.25}#t tr.cols th{top:30px}#t .pos{font-size:9px;margin-left:4px}#t .inj{font-size:9px;margin-left:3px;padding:0 3px;line-height:13px}}
+#vid{margin:0 0 16px}#vid video{display:block;width:100%;max-width:400px;margin:10px auto 0;border-radius:10px;background:#000}
 </style>
 </head>
 <body>
@@ -84,6 +85,13 @@ details summary{cursor:pointer;font-weight:600}
 <div class="row"><input id="p1" list="plist" placeholder="Player 1" aria-label="Player 1"><span class="pill">vs</span><input id="p2" list="plist" placeholder="Player 2" aria-label="Player 2"><datalist id="plist"></datalist></div>
 <div id="cmpout" aria-live="polite"></div>
 <details id="fx"><summary>Show the formula</summary><div id="fxbody"></div></details>
+</section>
+
+<section class="card" id="vid" hidden>
+<details open><summary id="vidh">Friday injury video</summary>
+<video id="vidv" controls playsinline muted preload="metadata"></video>
+<p class="note">Made automatically each Friday evening from nflverse data. It has captions only, no sound.</p>
+</details>
 </section>
 
 <section class="card" id="wx">
@@ -337,6 +345,8 @@ fetch("data/status.csv",{cache:"no-store"}).then(function(r){return r.ok?r.text(
 fetch("data/live.csv",{cache:"no-store"}).then(function(r){return r.ok?r.text():Promise.reject()}).then(function(t){csv(t).slice(1).forEach(function(a){live[a[0]]=a[1]});render();compare()}).catch(function(){});
 showFormula();
 setInterval(function(){if(games){wxCache={};wxNow={};weekWeather();compare()}},9e5);
+fetch("data/injury_video.json",{cache:"no-store"}).then(function(r){return r.ok?r.json():Promise.reject()}).then(function(j){
+var v="?v="+encodeURIComponent(j.date);$("vidv").poster="data/injury_video.jpg"+v;$("vidv").src="data/injury_video.mp4"+v;$("vidh").textContent="Week "+j.week+" injury video ("+j.date+")";$("vid").hidden=false}).catch(function(){});
 loadMap("snaps.csv",snaps,"s");loadMap("injuries.csv",injuries,"i");
 function init(){
 var ss=[];rows.forEach(function(r){if(ss.indexOf(r.s)<0)ss.push(r.s)});ss.sort(function(a,b){return b-a});
