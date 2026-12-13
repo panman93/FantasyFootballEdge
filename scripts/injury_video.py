@@ -11,6 +11,7 @@ from PIL import Image, ImageDraw, ImageFont
 NFLVERSE = "https://github.com/nflverse/nflverse-data/releases/download/"
 GAMES = "https://raw.githubusercontent.com/nflverse/nfldata/master/data/games.csv"
 W, H, PER_SLIDE, SECONDS, TOP = 720, 900, 4, 6, 75
+IR_TOP = 150  # new injured reserve moves are reported further down the list
 GREEN, INK, MUTED, WHITE = "#0f3d29", "#14211a", "#5d6a62", "#ffffff"
 COLORS = {"Out": "#b3382c", "Doubtful": "#c2571a", "Questionable": "#8a5a00", "Injured reserve": "#7c1f18"}
 ORDER = ["Out", "Doubtful", "Questionable", "Injured reserve"]
@@ -110,7 +111,8 @@ def main():
             points[r["player_id"]].append(float(r["fantasy_points_ppr"] or 0))
             info[r["player_id"]] = (r["player_display_name"], r["position"], r["team"])
     ppg = {p: sum(v) / len(v) for p, v in points.items() if len(v) >= 4}
-    top = sorted(ppg, key=ppg.get, reverse=True)[:TOP]
+    ranked = sorted(ppg, key=ppg.get, reverse=True)
+    top = ranked[:TOP]
 
     status = {}
     for r in get(NFLVERSE + f"injuries/injuries_{season}.csv"):
@@ -133,7 +135,8 @@ def main():
         elif weeks[max(weeks)]:
             status.pop(pid, None)  # already on injured reserve: old news
 
-    listed = sorted((p for p in top if p in status),
+    listed = sorted((p for i, p in enumerate(ranked[:IR_TOP])
+                     if p in status and (i < TOP or status[p][0] == "Injured reserve")),
                     key=lambda p: (status[p][0] == "Injured reserve", -ppg[p]))
     date = f"{today:%B} {today.day}, {today.year}"
     slides, scripts = [], []
@@ -143,7 +146,7 @@ def main():
     counts = collections.Counter(status[p][0] for p in listed)
     for i, name in enumerate(ORDER):
         draw.text((36, 350 + i * 70), ("New to injured reserve" if name == "Injured reserve" else name) + f": {counts[name]}", font=font(36, True), fill=COLORS[name])
-    draw.text((36, 700), f"Among the top {len(top)} by PPR points per game", font=font(24), fill=MUTED)
+    draw.text((36, 700), f"Top {len(top)} in PPR points per game; IR moves, top {IR_TOP}", font=font(24), fill=MUTED)
     draw.text((36, 740), "Data: nflverse (CC BY 4.0)", font=font(24), fill=MUTED)
     slides.append(image)
     scripts.append(f"Here is your week {week} injury update for the top fantasy scorers. "
