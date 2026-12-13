@@ -184,7 +184,7 @@ out.push({id:f.id,n:n,p:f.p,t:f.t,G:G,ppg:ppg,l3:l3a,tr:l3a-ppg,tgg:tg/G,ts:ts,a
 racr:ay>0?sum(g,"ry")/ay:null,cg:ca/G,og:(ca+tg)/G,ypt:(ca+sum(g,"rc"))?(sum(g,"uy")+sum(g,"ry"))/(ca+sum(g,"rc")):0,
 ag:at/G,epa:sum(g,"ep")/G,boom:pts.filter(function(x){return x>=20}).length/G,bust:pts.filter(function(x){return x<8}).length/G,sd:sd(pts),sp:pts,tot:sum(g,"pt")})});
 return out}
-var COLS=[["n","Player"],["G","G"],["ppg","PPG"],["l3","L3 PPG"],["tr","Trend"],["tgg","Tgt/G"],["ts","Tgt%"],["as","AY%"],["wopr","WOPR"],["racr","RACR"],
+var COLS=[["n","Player"],["tot","Total"],["G","G"],["ppg","PPG"],["proj","Proj"],["l3","L3 PPG"],["tr","Trend"],["tgg","Tgt/G"],["ts","Tgt%"],["as","AY%"],["wopr","WOPR"],["racr","RACR"],
 ["cg","Car/G"],["og","Opp/G"],["ag","Att/G"],["ypt","Y/Touch"],["epa","EPA/G"],["boom","Boom%"],["bust","Bust%"],["sd","σ"],["sp","Form"]];
 function fmt(k,v){if(v==null)return "–";
 if(k=="ts"||k=="as"||k=="boom"||k=="bust")return (v*100).toFixed(0)+"%";
@@ -193,10 +193,20 @@ if(k=="G")return v;return v.toFixed(1)}
 function spark(a){if(a.length<2)return "";var w=70,h=20,mx=Math.max.apply(null,a.concat([1])),pts=a.map(function(v,i){return (i/(a.length-1)*w).toFixed(1)+","+(h-2-(v/mx)*(h-4)).toFixed(1)}).join(" ");
 return '<svg width="'+w+'" height="'+h+'" viewBox="0 0 '+w+' '+h+'"><polyline points="'+pts+'" fill="none" stroke="currentColor" stroke-width="1.6" style="color:var(--acc)"/></svg>'}
 function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+var projKey="",projMap={};
+function addProj(d){
+var S=rows.reduce(function(m,r){return Math.max(m,r.s)},0),cur=+$("season").value===S;
+var key=[S,rows.length,!!games,injOk,snapsOk,Object.keys(roster).length,Object.keys(live).length,Object.keys(wxNow).length].join();
+if(key!==projKey){projKey=key;projMap={}}
+var all=null;
+d.forEach(function(r){r.proj=null;if(!cur||!games)return;
+if(!(r.n in projMap)){all=all||rows.filter(function(x){return x.s===S});var o=info(r.n.toLowerCase(),all);
+projMap[r.n]=o&&o.m&&!o.m.bye&&!o.sit&&!o.deep&&o.G>1&&o.m.cur-o.last<=2?o.score:null}
+r.proj=projMap[r.n]})}
 function render(){
-var d=calc();d.sort(function(a,b){var x=a[sortK],y=b[sortK];if(sortK=="n")return sortD*x.localeCompare(y);return sortD*((x==null?-1:x)-(y==null?-1:y))});
-var GRP=[["",1],["Scoring",4],["Receiving",5],["Workload",3],["Efficiency",2],["Consistency",4]],starts={G:1,tgg:1,cg:1,ypt:1,boom:1};
-var TIP={G:"Games played",ppg:"PPR points per game",l3:"Points per game, last 3 games",tr:"Last 3 games minus window average",tgg:"Targets per game",ts:"Share of team targets",as:"Share of team air yards",wopr:"Weighted opportunity rating",racr:"Receiving yards per air yard",cg:"Carries per game",og:"Carries plus targets per game",ag:"Pass attempts per game",ypt:"Yards per touch",epa:"Expected points added per game",boom:"Games with 20+ points",bust:"Games under 8 points",sd:"Week-to-week variation (lower is steadier)",sp:"Weekly points"};
+var d=calc();addProj(d);d.sort(function(a,b){var x=a[sortK],y=b[sortK];if(sortK=="n")return sortD*x.localeCompare(y);return sortD*((x==null?-1:x)-(y==null?-1:y))});
+var GRP=[["",1],["Scoring",6],["Receiving",5],["Workload",3],["Efficiency",2],["Consistency",4]],starts={tot:1,tgg:1,cg:1,ypt:1,boom:1};
+var TIP={tot:"Total PPR points in the selected window",proj:"Projected full PPR points in the next game. A dash means unavailable, on a bye, inactive lately, or too little data.",G:"Games played",ppg:"PPR points per game",l3:"Points per game, last 3 games",tr:"Last 3 games minus window average",tgg:"Targets per game",ts:"Share of team targets",as:"Share of team air yards",wopr:"Weighted opportunity rating",racr:"Receiving yards per air yard",cg:"Carries per game",og:"Carries plus targets per game",ag:"Pass attempts per game",ypt:"Yards per touch",epa:"Expected points added per game",boom:"Games with 20+ points",bust:"Games under 8 points",sd:"Week-to-week variation (lower is steadier)",sp:"Weekly points"};
 function cls(k){return (starts[k]?" g":"")+(k==sortK?" sel":"")}
 $("t").tHead.innerHTML='<tr class="grp">'+GRP.map(function(g,i){return '<th colspan="'+g[1]+'"'+(i?' class="g"':"")+'>'+g[0]+"</th>"}).join("")+'</tr><tr class="cols">'+COLS.map(function(c){return '<th data-k="'+c[0]+'" title="'+(TIP[c[0]]||"")+'" class="'+(starts[c[0]]?"g":"")+(c[0]==sortK?" s":"")+'">'+c[1]+(c[0]==sortK?(sortD>0?" ▲":" ▼"):"")+"</th>"}).join("")+"</tr>";
 $("t").tBodies[0].innerHTML=d.length?d.map(function(r,i){return "<tr>"+COLS.map(function(c){var k=c[0];
@@ -238,7 +248,7 @@ if(!up.length){$("wxl").innerHTML="<li>No upcoming games.</li>";return}
 var wk=up[0].week;up=up.filter(function(g){return g.week==wk});
 $("wxh").textContent="Week "+wk+" game weather";
 $("wxl").innerHTML=up.map(function(g,i){return "<li><b>"+esc(g.away)+" at "+esc(g.home)+'</b> <span class="pill">'+new Date(g.day+"T12:00").toLocaleDateString("en-US",{weekday:"short"})+" "+esc(g.time)+' ET</span><div id="wx'+i+'">Loading…</div></li>'}).join("");
-up.forEach(function(g,i){weather(g).then(function(t){$("wx"+i).textContent=t.text})})}
+Promise.all(up.map(function(g,i){return weather(g).then(function(t){$("wx"+i).textContent=t.text;if(t.ok)wxNow[g.home+g.day]=t})})).then(function(){projKey="";render();compare()})}
 var MODEL={"QB":{"c":-3.8886,"w":{"base":0.0666,"ppg":-0.0509,"l3":0.1228,"imp":0.625,"att":0.0669,"py":-0.0108,"ca":0.3886,"ruy":0.3605,"ca3":-0.0593,"wind":-0.0659,"cold":0.0043},"q":[-1.593,1.542]},"RB":{"c":-4.6458,"w":{"base":0.2092,"ppg":0.2128,"l3":0.0807,"snap":4.9832,"snap3":6.7681,"mu":2.0562,"imp":0.186},"q":[-1.895,1.711]},"WR":{"c":-5.1827,"w":{"base":0.1588,"ppg":0.0378,"l3":-0.0047,"snap":0.5435,"snap3":4.0822,"imp":0.2165,"tg":0.4073,"air":-0.0606,"rec":0.2349,"recy":0.3116,"tg3":0.1584,"q":-1.6186},"q":[-1.982,1.76]},"TE":{"c":-3.6348,"w":{"base":0.115,"ppg":0.111,"l3":-0.0004,"snap":-0.8128,"snap3":5.3827,"imp":0.1757,"tg":0.3265,"air":0.0272,"rec":0.2487,"recy":0.011,"tg3":0.151},"q":[-1.936,1.552]}},POOL={QB:28,RB:44,WR:60,TE:20},snaps={},injuries={},snapsOk=false,injOk=false,wxNow={};
 var live={},roster={},STAT={IR:["IR","Injured reserve",1],"IR-R":["IR","Injured reserve, designated to return (not yet activated)",1],PUP:["PUP","Physically unable to perform list",1],RES:["RES","Reserve list",1],SUS:["SUS","Suspended",1],CUT:["CUT","Released",1],RET:["RET","Retired",1],PS:["PS","Practice squad",0],Out:["O","Out",1],Doubtful:["D","Doubtful",0],Questionable:["Q","Questionable",0]};
 function statusOf(id,team){
