@@ -69,6 +69,8 @@ details summary{cursor:pointer;font-weight:600}
 .inj.Q,.inj.PS{border-color:var(--te);color:var(--te)}
 #fx{margin-top:12px;font-size:13.5px}#fx h3{font-size:14px;margin:12px 0 4px}
 .eq{font:12.5px/1.7 ui-monospace,monospace;background:var(--alt);border:1px solid var(--line);border-radius:8px;padding:8px 10px;overflow-wrap:anywhere}
+.sn{display:none}
+@media (max-width:640px){#t{font-size:12px}#t th,#t td{padding:5px 5px}#t .nm{font-size:11.5px}#t .fn{display:none}#t .sn{display:inline-block;max-width:88px;overflow:hidden;text-overflow:ellipsis;vertical-align:bottom}#t tr.cols th[data-k^=proj]{white-space:normal;min-width:50px;max-width:56px;line-height:1.25}#t tr.cols th{top:30px}#t .pos{font-size:9px;margin-left:4px}#t .inj{font-size:9px;margin-left:3px;padding:0 3px;line-height:13px}}
 </style>
 </head>
 <body>
@@ -216,7 +218,7 @@ var TIP={projf:"Projected full PPR points in the next game",tot:"Total PPR point
 function cls(k){return (starts[k]?" g":"")+(k==sortK?" sel":"")}
 $("t").tHead.innerHTML='<tr class="grp">'+GRP.map(function(g,i){return '<th colspan="'+g[1]+'"'+(i?' class="g"':"")+'>'+g[0]+"</th>"}).join("")+'</tr><tr class="cols">'+COLS.map(function(c){return '<th data-k="'+c[0]+'" title="'+(TIP[c[0]]||"")+'" class="'+(starts[c[0]]?"g":"")+(c[0]==sortK?" s":"")+'">'+c[1]+(c[0]==sortK?(sortD>0?" ▲":" ▼"):"")+"</th>"}).join("")+"</tr>";
 $("t").tBodies[0].innerHTML=d.length?d.map(function(r,i){return "<tr>"+COLS.map(function(c){var k=c[0];
-if(k=="n")return '<td><span class="rk">'+(i+1)+'</span><span class="nm">'+esc(r.n)+'</span>'+badge(r.id,r.t)+'<span class="pos '+esc(r.p)+'">'+esc(r.p)+"</span> <span class='pill'>"+esc(r.t)+"</span></td>";
+if(k=="n")return '<td><span class="rk">'+(i+1)+'</span><span class="nm"><span class="fn">'+esc(r.n)+'</span><span class="sn">'+esc(r.n.replace(/^(\S)\S*\s+/,"$1. "))+'</span></span>'+badge(r.id,r.t)+'<span class="pos '+esc(r.p)+'">'+esc(r.p)+"</span> <span class='pill'>"+esc(r.t)+"</span></td>";
 if(k=="sp")return "<td>"+spark(r.sp)+"</td>";
 if(k=="tr")return '<td class="'+(r.tr>=0?"up":"dn")+cls(k)+'">'+(r.tr>=0?"+":"")+r.tr.toFixed(1)+"</td>";
 return '<td class="'+cls(k)+'">'+fmt(k,r[k])+"</td>"}).join("")+"</tr>"}).join(""):'<tr><td colspan="'+COLS.length+'" style="text-align:left;padding:18px">No players to show. If the page just opened, data may still be loading.</td></tr>';
