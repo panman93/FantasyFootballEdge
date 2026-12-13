@@ -81,7 +81,7 @@ details summary{cursor:pointer;font-weight:600}
 <section class="card" id="wx">
 <details open><summary id="wxh">Game weather</summary>
 <ul id="wxl"><li>Loading the schedule…</li></ul>
-<p class="note">Forecast at kickoff from <a href="https://open-meteo.com/">Open-Meteo</a> (CC BY 4.0). Kickoff times are Eastern. Forecasts can change, especially several days out.</p>
+<p class="note">Forecast at kickoff from <a href="https://open-meteo.com/">Open-Meteo</a> (CC BY 4.0). Kickoff times are Eastern. Uses NOAA’s US models, with near-term forecasts updated hourly; this page rechecks every 15 minutes while open. Forecasts can change, especially several days out.<span id="wxt"></span></p>
 </details>
 </section>
 
@@ -224,7 +224,9 @@ var wxCache={};
 function weather(g){
 if(g.roof=="dome"||g.roof=="closed")return Promise.resolve({text:"Indoors",wind:0,cold:0,ok:true});
 if(g.neutral||!LL[g.home])return Promise.resolve({text:"Forecast not available for this venue",wind:0,cold:0});
-var p=wxCache[g.home]||(wxCache[g.home]=fetch("https://api.open-meteo.com/v1/forecast?latitude="+LL[g.home][0]+"&longitude="+LL[g.home][1]+"&hourly=temperature_2m,precipitation_probability,wind_speed_10m&temperature_unit=fahrenheit&wind_speed_unit=mph&timezone=America%2FNew_York&forecast_days=16").then(function(r){return r.ok?r.json():Promise.reject()}));
+var url="https://api.open-meteo.com/v1/forecast?latitude="+LL[g.home][0]+"&longitude="+LL[g.home][1]+"&hourly=temperature_2m,precipitation_probability,wind_speed_10m&temperature_unit=fahrenheit&wind_speed_unit=mph&timezone=America%2FNew_York&forecast_days=16";
+function get(u){return fetch(u,{cache:"no-store"}).then(function(r){return r.ok?r.json():Promise.reject()})}
+var p=wxCache[g.home]||(wxCache[g.home]=get(url+"&models=ncep_gfs_seamless").catch(function(){return get(url)}).then(function(j){$("wxt").textContent=" Last checked "+new Date().toLocaleTimeString([],{hour:"numeric",minute:"2-digit"})+".";return j}));
 return p.then(function(j){var h=j.hourly,i=h.time.indexOf(g.day+"T"+g.time.slice(0,2)+":00");
 if(i<0||h.temperature_2m[i]==null)return {text:"No forecast yet",wind:0,cold:0};
 var t=Math.round(h.temperature_2m[i]),w=Math.round(h.wind_speed_10m[i]),r=h.precipitation_probability[i];
@@ -316,6 +318,7 @@ csv(t).slice(1).forEach(function(a){into[a[0]+"|"+a[1]]=done=="s"?+a[2]:a[2]});i
 fetch("data/status.csv",{cache:"no-store"}).then(function(r){return r.ok?r.text():Promise.reject()}).then(function(t){csv(t).slice(1).forEach(function(a){roster[a[0]]=a[1]});render();compare()}).catch(function(){});
 fetch("data/live.csv",{cache:"no-store"}).then(function(r){return r.ok?r.text():Promise.reject()}).then(function(t){csv(t).slice(1).forEach(function(a){live[a[0]]=a[1]});render();compare()}).catch(function(){});
 showFormula();
+setInterval(function(){if(games){wxCache={};wxNow={};weekWeather();compare()}},9e5);
 loadMap("snaps.csv",snaps,"s");loadMap("injuries.csv",injuries,"i");
 function init(){
 var ss=[];rows.forEach(function(r){if(ss.indexOf(r.s)<0)ss.push(r.s)});ss.sort(function(a,b){return b-a});
