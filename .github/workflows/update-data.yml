@@ -2,11 +2,15 @@ name: Update fantasy data
 
 on:
   schedule:
-    - cron: "0 11 * * *"
+    # Twice an hour, so new nflverse files are picked up soon after release
+    - cron: "7,37 * * * *"
   workflow_dispatch: {}
 
 permissions:
   contents: write
+
+concurrency:
+  group: update-fantasy-data
 
 jobs:
   update:
@@ -93,5 +97,6 @@ jobs:
             echo "No new data."
           else
             git commit -m "Update player stats"
+            git pull --rebase
             git push
           fi
