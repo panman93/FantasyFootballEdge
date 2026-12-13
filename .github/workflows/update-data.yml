@@ -2,9 +2,12 @@ name: Update fantasy data
 
 on:
   schedule:
-    # Twice an hour, so new nflverse files are picked up soon after release
-    - cron: "7 * * * *"
-    - cron: "37 * * * *"
+    # Daily full update, 3 AM Pacific
+    - cron: "0 11 * * *"
+    # Injury-only checks before kickoffs (UTC, set for standard time)
+    - cron: "40 16 * * 0,6"      # weekend early games, 8:40 AM Pacific
+    - cron: "0 20 * * 0,6"       # weekend afternoon games, noon Pacific
+    - cron: "0 0 * * 0,1,2,5"    # night games, 4 PM Pacific
   workflow_dispatch: {}
 
 permissions:
@@ -20,6 +23,7 @@ jobs:
       - uses: actions/checkout@v4
 
       - name: Download latest weekly player stats from nflverse
+        if: github.event_name == 'workflow_dispatch' || github.event.schedule == '0 11 * * *'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -51,6 +55,7 @@ jobs:
           wc -l data/player_stats.csv
 
       - name: Download snap counts and injury reports
+        if: github.event_name == 'workflow_dispatch' || github.event.schedule == '0 11 * * *'
         run: |
           python3 - <<'PY'
           import csv, io, datetime, urllib.request
@@ -89,9 +94,7 @@ jobs:
           save("status.csv", ["player_id", "status"], sorted(rows))
           PY
 
-      # Once an hour only, to stay inside the free plan's monthly requests
-      - name: Hourly injury status
-        if: github.event.schedule != '37 * * * *'
+      - name: Live injury status
         continue-on-error: true
         env:
           TANK01_KEY: ${{ secrets.TANK01_KEY }}
