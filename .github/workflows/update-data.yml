@@ -3,7 +3,8 @@ name: Update fantasy data
 on:
   schedule:
     # Twice an hour, so new nflverse files are picked up soon after release
-    - cron: "7,37 * * * *"
+    - cron: "7 * * * *"
+    - cron: "37 * * * *"
   workflow_dispatch: {}
 
 permissions:
@@ -88,11 +89,19 @@ jobs:
           save("status.csv", ["player_id", "status"], sorted(rows))
           PY
 
+      # Once an hour only, to stay inside the free plan's monthly requests
+      - name: Hourly injury status
+        if: github.event.schedule != '37 * * * *'
+        continue-on-error: true
+        env:
+          TANK01_KEY: ${{ secrets.TANK01_KEY }}
+        run: python3 scripts/live_injuries.py
+
       - name: Save changes
         run: |
           git config user.name "github-actions"
           git config user.email "actions@github.com"
-          git add data/player_stats.csv data/snaps.csv data/injuries.csv data/status.csv
+          git add -A data
           if git diff --cached --quiet; then
             echo "No new data."
           else

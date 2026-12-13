@@ -235,8 +235,9 @@ $("wxh").textContent="Week "+wk+" game weather";
 $("wxl").innerHTML=up.map(function(g,i){return "<li><b>"+esc(g.away)+" at "+esc(g.home)+'</b> <span class="pill">'+new Date(g.day+"T12:00").toLocaleDateString("en-US",{weekday:"short"})+" "+esc(g.time)+' ET</span><div id="wx'+i+'">Loading…</div></li>'}).join("");
 up.forEach(function(g,i){weather(g).then(function(t){$("wx"+i).textContent=t.text})})}
 var MODEL={"QB":{"c":-3.8886,"w":{"base":0.0666,"ppg":-0.0509,"l3":0.1228,"imp":0.625,"att":0.0669,"py":-0.0108,"ca":0.3886,"ruy":0.3605,"ca3":-0.0593,"wind":-0.0659,"cold":0.0043},"q":[-1.593,1.542]},"RB":{"c":-4.6458,"w":{"base":0.2092,"ppg":0.2128,"l3":0.0807,"snap":4.9832,"snap3":6.7681,"mu":2.0562,"imp":0.186},"q":[-1.895,1.711]},"WR":{"c":-5.1827,"w":{"base":0.1588,"ppg":0.0378,"l3":-0.0047,"snap":0.5435,"snap3":4.0822,"imp":0.2165,"tg":0.4073,"air":-0.0606,"rec":0.2349,"recy":0.3116,"tg3":0.1584,"q":-1.6186},"q":[-1.982,1.76]},"TE":{"c":-3.6348,"w":{"base":0.115,"ppg":0.111,"l3":-0.0004,"snap":-0.8128,"snap3":5.3827,"imp":0.1757,"tg":0.3265,"air":0.0272,"rec":0.2487,"recy":0.011,"tg3":0.151},"q":[-1.936,1.552]}},POOL={QB:28,RB:44,WR:60,TE:20},snaps={},injuries={},snapsOk=false,injOk=false,wxNow={};
-var roster={},STAT={IR:["IR","Injured reserve",1],"IR-R":["IR","Injured reserve, designated to return (not yet activated)",1],PUP:["PUP","Physically unable to perform list",1],RES:["RES","Reserve list",1],SUS:["SUS","Suspended",1],CUT:["CUT","Released",1],RET:["RET","Retired",1],PS:["PS","Practice squad",0],Out:["O","Out",1],Doubtful:["D","Doubtful",0],Questionable:["Q","Questionable",0]};
+var live={},roster={},STAT={IR:["IR","Injured reserve",1],"IR-R":["IR","Injured reserve, designated to return (not yet activated)",1],PUP:["PUP","Physically unable to perform list",1],RES:["RES","Reserve list",1],SUS:["SUS","Suspended",1],CUT:["CUT","Released",1],RET:["RET","Retired",1],PS:["PS","Practice squad",0],Out:["O","Out",1],Doubtful:["D","Doubtful",0],Questionable:["Q","Questionable",0]};
 function statusOf(id,team){
+if(live[id])return live[id];
 if(roster[id])return roster[id];
 if(games){var m=nextGame(team);return m&&!m.bye?injuries[id+"|"+m.week]||"":""}
 return ""}
@@ -305,6 +306,7 @@ games=d.slice(1).filter(function(a){return +a[i("season")]===S}).map(function(a)
 function loadMap(file,into,done){fetch("data/"+file,{cache:"no-store"}).then(function(r){return r.ok?r.text():Promise.reject()}).then(function(t){
 csv(t).slice(1).forEach(function(a){into[a[0]+"|"+a[1]]=done=="s"?+a[2]:a[2]});if(done=="s")snapsOk=true;else injOk=true;render();compare()}).catch(function(){})}
 fetch("data/status.csv",{cache:"no-store"}).then(function(r){return r.ok?r.text():Promise.reject()}).then(function(t){csv(t).slice(1).forEach(function(a){roster[a[0]]=a[1]});render();compare()}).catch(function(){});
+fetch("data/live.csv",{cache:"no-store"}).then(function(r){return r.ok?r.text():Promise.reject()}).then(function(t){csv(t).slice(1).forEach(function(a){live[a[0]]=a[1]});render();compare()}).catch(function(){});
 loadMap("snaps.csv",snaps,"s");loadMap("injuries.csv",injuries,"i");
 function init(){
 var ss=[];rows.forEach(function(r){if(ss.indexOf(r.s)<0)ss.push(r.s)});ss.sort(function(a,b){return b-a});
