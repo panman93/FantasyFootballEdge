@@ -1,8 +1,9 @@
-"""Weekly injury video for the top fantasy scorers (silent, captioned slides).
+"""Weekly injury video for the top fantasy scorers: captioned slides with a
+computer-generated voice (Kokoro). Falls back to a silent video if the voice fails.
 
 Writes data/injury_video.mp4, a poster image and a small info file.
 """
-import collections, csv, datetime, io, json, subprocess, tempfile, urllib.request
+import collections, csv, datetime, hashlib, io, json, subprocess, tempfile, urllib.request
 
 import imageio_ffmpeg
 from PIL import Image, ImageDraw, ImageFont
@@ -13,6 +14,54 @@ W, H, PER_SLIDE, SECONDS, TOP = 720, 900, 4, 6, 75
 GREEN, INK, MUTED, WHITE = "#0f3d29", "#14211a", "#5d6a62", "#ffffff"
 COLORS = {"Out": "#b3382c", "Doubtful": "#c2571a", "Questionable": "#8a5a00", "Injured reserve": "#7c1f18"}
 ORDER = ["Out", "Doubtful", "Questionable", "Injured reserve"]
+
+
+MODEL_URL = "https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0/"
+MODEL_FILES = {
+    "kokoro-v1.0.int8.onnx": "6e742170d309016e5891a994e1ce1559c702a2ccd0075e67ef7157974f6406cb",
+    "voices-v1.0.bin": "bca610b8308e8d99f32e6fe4197e7ec01679264efed0cac9140fe9c29f1fbf7d",
+}
+VOICE = "af_heart"  # warm female American English voice
+TEAMS = dict(ARI="Arizona", ATL="Atlanta", BAL="Baltimore", BUF="Buffalo", CAR="Carolina",
+             CHI="Chicago", CIN="Cincinnati", CLE="Cleveland", DAL="Dallas", DEN="Denver",
+             DET="Detroit", GB="Green Bay", HOU="Houston", IND="Indianapolis", JAX="Jacksonville",
+             KC="Kansas City", LA="Los Angeles Rams", LAC="Los Angeles Chargers", LV="Las Vegas",
+             MIA="Miami", MIN="Minnesota", NE="New England", NO="New Orleans", NYG="New York Giants",
+             NYJ="New York Jets", PHI="Philadelphia", PIT="Pittsburgh", SEA="Seattle",
+             SF="San Francisco", TB="Tampa Bay", TEN="Tennessee", WAS="Washington")
+POSITIONS = dict(QB="quarterback", RB="running back", WR="wide receiver", TE="tight end")
+
+
+def load_voice(folder):
+    from kokoro_onnx import Kokoro
+    paths = []
+    for name, digest in MODEL_FILES.items():
+        data = urllib.request.urlopen(MODEL_URL + name, timeout=600).read()
+        if hashlib.sha256(data).hexdigest() != digest:
+            raise ValueError("voice file changed: " + name)
+        paths.append(f"{folder}/{name}")
+        with open(paths[-1], "wb") as f:
+            f.write(data)
+    return Kokoro(*paths)
+
+
+def narrate(slides, scripts, folder):
+    """One clip per slide, each as long as its narration, then joined."""
+    import soundfile
+    voice = load_voice(folder)
+    ffmpeg = imageio_ffmpeg.get_ffmpeg_exe()
+    with open(f"{folder}/list.txt", "w") as playlist:
+        for i, text in enumerate(scripts):
+            audio, rate = voice.create(text, voice=VOICE, speed=0.98, lang="en-us")
+            soundfile.write(f"{folder}/a{i}.wav", audio, rate)
+            length = round(len(audio) / rate + 1.0, 1)
+            subprocess.run([ffmpeg, "-y", "-loglevel", "error", "-loop", "1", "-framerate", "10",
+                            "-i", f"{folder}/s{i:03d}.png", "-i", f"{folder}/a{i}.wav",
+                            "-af", "apad", "-t", str(length), "-c:v", "libx264", "-pix_fmt", "yuv420p",
+                            "-c:a", "aac", "-b:a", "96k", "-ar", "44100", f"{folder}/c{i}.mp4"], check=True)
+            playlist.write(f"file 'c{i}.mp4'\n")
+    subprocess.run([ffmpeg, "-y", "-loglevel", "error", "-f", "concat", "-i", f"{folder}/list.txt",
+                    "-c", "copy", "-movflags", "+faststart", "data/injury_video.mp4"], check=True)
 
 
 def get(url):
@@ -78,7 +127,7 @@ def main():
     listed = sorted((p for p in top if p in status),
                     key=lambda p: (status[p][0] == "Injured reserve", -ppg[p]))
     date = f"{today:%B} {today.day}, {today.year}"
-    slides = []
+    slides, scripts = [], []
 
     image, draw = slide(f"Week {week} injury update", date)
     draw.text((36, 250), "Top fantasy scorers", font=font(44, True), fill=INK)
@@ -88,9 +137,12 @@ def main():
     draw.text((36, 700), f"Among the top {len(top)} by PPR points per game", font=font(24), fill=MUTED)
     draw.text((36, 740), "Data: nflverse (CC BY 4.0)", font=font(24), fill=MUTED)
     slides.append(image)
+    scripts.append(f"Here is your week {week} injury update for the top fantasy scorers. "
+                   f"{len(listed)} players to know about.")
 
     for start in range(0, len(listed), PER_SLIDE):
         image, draw = slide(f"Week {week} injury update", date)
+        lines = []
         for i, pid in enumerate(listed[start:start + PER_SLIDE]):
             y = 180 + i * 175
             name, pos, team = info[pid]
@@ -100,26 +152,40 @@ def main():
             draw.text((56, y + 14), name, font=fit(draw, name, 38, W - 110, True), fill=INK)
             draw.text((56, y + 66), f"{pos} · {team} · {ppg[pid]:.1f} PPG", font=font(25), fill=MUTED)
             line = state + (f" · {part}" if part else "")
+            said = {"Out": "is out", "Doubtful": "is doubtful", "Questionable": "is questionable",
+                    "Injured reserve": "is on injured reserve"}[state]
+            reason = f" Listed injury: {part.lower()}." if part else ""
+            lines.append(f"{name}, {TEAMS.get(team, team)} {POSITIONS[pos]}, {said}.{reason}")
             draw.text((56, y + 106), line, font=fit(draw, line, 28, W - 110, True), fill=COLORS[state])
         slides.append(image)
+        scripts.append(" ".join(lines))
 
     image, draw = slide("Before kickoff", "Statuses can change after this video")
     for i, line in enumerate(["Inactive lists come out", "about 90 minutes before", "each game.",
                               "", "Check your league app", "before lineups lock."]):
         draw.text((36, 270 + i * 70), line, font=font(40, True), fill=INK)
     slides.append(image)
+    scripts.append("Inactive lists come out about ninety minutes before each game. "
+                   "Check your league app before lineups lock. Good luck!")
 
     with tempfile.TemporaryDirectory() as folder:
         for i, image in enumerate(slides):
             image.save(f"{folder}/s{i:03d}.png")
-        subprocess.run([imageio_ffmpeg.get_ffmpeg_exe(), "-y", "-loglevel", "error",
-                        "-framerate", f"1/{SECONDS}", "-i", f"{folder}/s%03d.png",
-                        "-c:v", "libx264", "-r", "10", "-pix_fmt", "yuv420p",
-                        "-movflags", "+faststart", "data/injury_video.mp4"], check=True)
+        try:
+            narrate(slides, scripts, folder)
+            voiced = True
+        except Exception as error:
+            print("::warning::Voice failed, making a silent video:", error)
+            voiced = False
+            subprocess.run([imageio_ffmpeg.get_ffmpeg_exe(), "-y", "-loglevel", "error",
+                            "-framerate", f"1/{SECONDS}", "-i", f"{folder}/s%03d.png",
+                            "-c:v", "libx264", "-r", "10", "-pix_fmt", "yuv420p",
+                            "-movflags", "+faststart", "data/injury_video.mp4"], check=True)
     slides[0].save("data/injury_video.jpg", quality=85)
     with open("data/injury_video.json", "w") as f:
-        json.dump({"week": int(week), "date": date}, f)
-    print("video: week", week, "players", len(listed), "slides", len(slides))
+        json.dump({"week": int(week), "date": date, "voice": voiced,
+                   "made": today.strftime("%Y%m%d%H%M%S")}, f)
+    print("video: week", week, "players", len(listed), "slides", len(slides), "voice", voiced)
 
 
 if __name__ == "__main__":

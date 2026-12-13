@@ -89,8 +89,8 @@ details summary{cursor:pointer;font-weight:600}
 
 <section class="card" id="vid" hidden>
 <details open><summary id="vidh">Friday injury video</summary>
-<video id="vidv" controls playsinline muted preload="metadata"></video>
-<p class="note">Made automatically each Friday evening from nflverse data. It has captions only, no sound.</p>
+<video id="vidv" controls playsinline preload="metadata"></video>
+<p class="note">Made automatically each Friday evening from nflverse data. Includes on-screen captions and a computer-generated voice.</p>
 </details>
 </section>
 
@@ -346,7 +346,7 @@ fetch("data/live.csv",{cache:"no-store"}).then(function(r){return r.ok?r.text():
 showFormula();
 setInterval(function(){if(games){wxCache={};wxNow={};weekWeather();compare()}},9e5);
 fetch("data/injury_video.json",{cache:"no-store"}).then(function(r){return r.ok?r.json():Promise.reject()}).then(function(j){
-var v="?v="+encodeURIComponent(j.date);$("vidv").poster="data/injury_video.jpg"+v;$("vidv").src="data/injury_video.mp4"+v;$("vidh").textContent="Week "+j.week+" injury video ("+j.date+")";$("vid").hidden=false}).catch(function(){});
+var v="?v="+encodeURIComponent(j.made||j.date);$("vidv").poster="data/injury_video.jpg"+v;$("vidv").src="data/injury_video.mp4"+v;$("vidh").textContent="Week "+j.week+" injury video ("+j.date+")";$("vid").hidden=false}).catch(function(){});
 loadMap("snaps.csv",snaps,"s");loadMap("injuries.csv",injuries,"i");
 function init(){
 var ss=[];rows.forEach(function(r){if(ss.indexOf(r.s)<0)ss.push(r.s)});ss.sort(function(a,b){return b-a});

@@ -18,7 +18,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Install video tools
-        run: pip install pillow imageio-ffmpeg
+        run: pip install pillow imageio-ffmpeg kokoro-onnx==0.6.1 soundfile==0.14.0
       - name: Make the video
         run: python3 scripts/injury_video.py
       - name: Save the video
