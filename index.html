@@ -58,7 +58,7 @@ details summary{cursor:pointer;font-weight:600}
 @media (max-width:640px){th,td{padding:7px 8px}.rk,td .pill{display:none}h1{font-size:21px}}
 #cmp{margin:0 0 16px}
 #cmp h2{font-size:17px;margin:0 0 8px}
-#cmp input{flex:1;min-width:190px}
+#cmp .ac{position:relative;flex:1;min-width:190px}#cmp .ac input{width:100%;box-sizing:border-box;font-size:16px}.acl{position:absolute;left:0;right:0;top:100%;margin:4px 0 0;padding:4px;list-style:none;background:var(--card);border:1px solid var(--line);border-radius:8px;box-shadow:0 6px 20px rgba(0,0,0,.18);z-index:50;max-height:300px;overflow-y:auto}.acl li{padding:10px 10px;border-radius:6px;cursor:pointer;display:flex;justify-content:space-between;gap:8px}.acl li small{color:var(--mut)}.acl li.on,.acl li:hover{background:var(--acc2)}
 .verdict{margin:12px 0;padding:10px 12px;border-radius:8px;background:var(--acc2);font-weight:600}
 .ct{width:100%;font-size:13.5px}.ct th,.ct td{padding:6px 8px;white-space:normal;background:none}.ct td:first-child,.ct th:first-child{position:static;border-right:0;color:var(--mut)}.ct td.win{font-weight:700;color:var(--up)}
 #wx{margin:0 0 16px}
@@ -82,7 +82,7 @@ details summary{cursor:pointer;font-weight:600}
 <main>
 <section class="card" id="cmp">
 <h2>Who should I start?</h2>
-<div class="row"><input id="p1" list="plist" placeholder="Player 1" aria-label="Player 1"><span class="pill">vs</span><input id="p2" list="plist" placeholder="Player 2" aria-label="Player 2"><datalist id="plist"></datalist></div>
+<div class="row"><div class="ac"><input id="p1" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" role="combobox" aria-autocomplete="list" placeholder="Player 1" aria-label="Player 1"><ul class="acl" id="p1l" role="listbox" hidden></ul></div><span class="pill">vs</span><div class="ac"><input id="p2" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" role="combobox" aria-autocomplete="list" placeholder="Player 2" aria-label="Player 2"><ul class="acl" id="p2l" role="listbox" hidden></ul></div></div>
 <div id="cmpout" aria-live="polite"></div>
 <details id="fx"><summary>Show the formula</summary><div id="fxbody"></div></details>
 </section>
@@ -307,7 +307,7 @@ var S=rows.reduce(function(m,r){return Math.max(m,r.s)},0),all=rows.filter(funct
 var v=[$("p1").value,$("p2").value].map(function(x){return x.trim().toLowerCase()}),out=$("cmpout");
 if(!v[0]||!v[1]){out.innerHTML='<p class="note">Pick two players to compare their next matchup.</p>';return}
 var a=info(v[0],all),b=info(v[1],all);
-if(!a||!b){out.innerHTML='<p class="note">Choose both names from the suggestion list.</p>';return}
+if(!a||!b){out.innerHTML='<p class="note">Choose both names from the dropdown list.</p>';return}
 if(a.n==b.n){out.innerHTML='<p class="note">Choose two different players.</p>';return}
 var msg,d=a.score-b.score,w=d>0?a:b,outA=a.sit,outB=b.sit;
 if(outA||outB){var say=function(p){return esc(p.n)+" is unavailable ("+STAT[p.status][1]+")."};msg=outA&&outB?say(a)+" "+say(b):say(outA?a:b)+" Start "+esc((outA?b:a).n)+" if he is playing this week."}
@@ -333,9 +333,26 @@ if(!injOk)warn.push("Injury reports did not load.");
 if(warn.length)out.innerHTML+='<p class="note"><b>'+warn.join("<br>")+"</b></p>";
 [[a,"cwa"],[b,"cwb"]].forEach(function(p){if(!p[0].m||p[0].m.bye)return;var gm=p[0].m.g,key=gm.home+gm.day;weather(gm).then(function(t){var el=$(p[1]);if(el)el.textContent=t.text;if(!wxNow[key]&&t.ok){wxNow[key]=t;compare()}else if(wxNow[key]&&el)el.textContent=wxNow[key].text})})}
 function cmpInit(){
-var seen={};rows.forEach(function(r){seen[r.n]=1});
-$("plist").innerHTML=Object.keys(seen).sort().map(function(n){return '<option value="'+esc(n)+'">'}).join("");compare()}
-$("p1").oninput=$("p2").oninput=compare;
+var seen={};rows.forEach(function(r){var o=seen[r.n];if(!o||r.s>=o.s)seen[r.n]={n:r.n,s:r.s,tag:(r.p||"")+" "+(r.t||"")}});
+NAMES=Object.keys(seen).sort().map(function(n){return seen[n]});compare()}
+var NAMES=[];
+function acSetup(id){var inp=$(id),ul=$(id+"l"),hits=[],cur=-1;
+function hide(){ul.hidden=true;cur=-1;inp.setAttribute("aria-expanded","false")}
+function pick(i){inp.value=hits[i].n;hide();compare()}
+function paint(){ul.innerHTML=hits.map(function(h,i){return '<li role="option" data-i="'+i+'"'+(i==cur?' class="on"':"")+">"+esc(h.n)+"<small>"+esc(h.tag)+"</small></li>"}).join("")}
+function show(){var q=inp.value.trim().toLowerCase();if(!q){hits=[];hide();return}
+var a=[],b=[];NAMES.forEach(function(h){var n=h.n.toLowerCase(),k=n.indexOf(q);if(k==0||n.indexOf(" "+q)>-1)a.push(h);else if(k>0)b.push(h)});
+hits=a.concat(b).slice(0,8);if(hits.length==1&&hits[0].n.toLowerCase()==q){hide();return}
+cur=-1;paint();ul.hidden=!hits.length;inp.setAttribute("aria-expanded",String(!!hits.length))}
+inp.addEventListener("input",function(){show();compare()});
+inp.addEventListener("focus",show);
+inp.addEventListener("blur",function(){setTimeout(hide,150)});
+inp.addEventListener("keydown",function(e){if(ul.hidden)return;
+if(e.key=="ArrowDown"||e.key=="ArrowUp"){e.preventDefault();cur=(cur+(e.key=="ArrowDown"?1:hits.length-1))%hits.length;paint()}
+else if(e.key=="Enter"&&hits.length){e.preventDefault();pick(cur<0?0:cur)}else if(e.key=="Escape")hide()});
+ul.addEventListener("pointerdown",function(e){e.preventDefault()});
+ul.addEventListener("click",function(e){var li=e.target.closest("li");if(li){pick(+li.dataset.i);inp.blur()}})}
+acSetup("p1");acSetup("p2");
 fetch("https://raw.githubusercontent.com/nflverse/nfldata/master/data/games.csv").then(function(r){return r.ok?r.text():Promise.reject()}).then(function(t){
 var d=csv(t),h=d[0],i=function(k){return h.indexOf(k)},S=Math.max.apply(null,d.slice(1).map(function(a){return +a[i("season")]||0}));
 games=d.slice(1).filter(function(a){return +a[i("season")]===S}).map(function(a){return {week:+a[i("week")],day:a[i("gameday")],home:a[i("home_team")],away:a[i("away_team")],result:a[i("result")]||"",time:a[i("gametime")],roof:a[i("roof")],neutral:a[i("location")]=="Neutral",spread:a[i("spread_line")],total:a[i("total_line")]}});render();compare();weekWeather()}).catch(function(){schedFail=true;compare();$("wxl").innerHTML="<li>The schedule didn’t load. Refresh to try again.</li>"});
