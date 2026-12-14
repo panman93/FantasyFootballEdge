@@ -185,6 +185,8 @@ main a{color:var(--acc);font-weight:500}
 @media (max-width:640px){header{padding:22px 16px 20px}header h1{font-size:24px}header h1::before{width:34px;height:22px}.sub{font-size:13px}
 #nav>div{padding:8px 10px;gap:6px}#nav a{padding:6px 4px;font-size:12.5px}.card{padding:14px 14px;border-radius:14px}main{padding:16px 12px 40px}
 #t tr.cols th{top:32px}#t .pos{padding:0 4px}}
+#t td.sp{text-align:left}.frm{display:inline-block;line-height:0;cursor:help;border-radius:4px}.frm:focus{outline:2px solid var(--acc)}
+#frmtip{position:fixed;z-index:60;max-width:300px;background:var(--board);color:#fff;font-size:12px;line-height:1.45;padding:8px 10px;border-radius:8px;box-shadow:0 6px 20px rgba(0,0,0,.3);pointer-events:none}
 </style>
 </head>
 <body>
@@ -254,7 +256,7 @@ main a{color:var(--acc);font-weight:500}
 <div><dt><b>Boom%</b> · Boom rate</dt><dd>Share of games with 20 or more PPR points.</dd><dd class="use"><b>How to use it:</b> How often the player wins a week for you. Useful for upside plays.</dd></div>
 <div><dt><b>Bust%</b> · Bust rate</dt><dd>Share of games with fewer than 8 PPR points.</dd><dd class="use"><b>How to use it:</b> How often the player sinks a lineup. Lower is safer.</dd></div>
 <div><dt><b>σ</b> · Standard deviation</dt><dd>How much weekly points vary around the player's average.</dd><dd class="use"><b>How to use it:</b> Lower means steadier and more predictable. Two players with the same PPG can be very different weekly bets.</dd></div>
-<div><dt><b>Form</b> · Weekly points chart</dt><dd>A small line chart of the player's points each game in the window.</dd><dd class="use"><b>How to use it:</b> A quick look at the shape behind the averages: steady, spiky, or trending.</dd></div>
+<div><dt><b>Weekly pts</b> · Game-by-game chart</dt><dd>One bar per game, oldest on the left, newest on the right. <b style="color:var(--up)">Green</b> = boom game (20+ points; 12+ for kickers), <b style="color:var(--dn)">red</b> = bust game (under 8; under 5 for kickers), gray = in between. The dashed line is the player’s average. Every player uses the same scale (0–40 points; 0–20 for kickers), so taller bars really are bigger games. Hover or tap a chart to see each week’s score.</dd><dd class="use"><b>How to use it:</b> Mostly gray bars near the dashed line = steady and predictable. A mix of green and red = boom-or-bust. Bars getting taller toward the right = heating up; shorter = cooling off. Few bars = few games, so trust the averages less.</dd></div>
 </dl>
 <h3>Kickers (K tab)</h3>
 <dl>
@@ -291,7 +293,7 @@ main a{color:var(--acc);font-weight:500}
 </div>
 </div>
 
-<p class="note" style="margin:0 0 8px">Tap a column name to sort. <a href="#metrics">See what each metric means</a>.</p>
+<p class="note" style="margin:0 0 8px">Tap a column name to sort. In <b>Weekly pts</b>, each bar is one game: <b style="color:var(--up)">green</b> = boom, <b style="color:var(--dn)">red</b> = bust, gray = in between, dashed line = average; tap a chart for each week’s score. <a href="#metrics">See what each metric means</a>.</p>
 <div class="tw"><table id="t"><thead></thead><tbody></tbody></table></div>
 </section>
 <section class="pg" data-pg="about">
@@ -325,7 +327,7 @@ main a{color:var(--acc);font-weight:500}
 <div class="m"><h4><b>Boom%</b> · Boom rate</h4><ul><li><span>Formula:</span> Games with 20+ PPR points ÷ games played.</li><li><span>What it tells you:</span> How often a player produces a week-winning score.</li><li><span>Good number:</span> 40%+ is a high-ceiling player.</li></ul></div>
 <div class="m"><h4><b>Bust%</b> · Bust rate</h4><ul><li><span>Formula:</span> Games with under 8 PPR points ÷ games played.</li><li><span>What it tells you:</span> How often a player sinks your lineup.</li><li><span>Good number:</span> Under 15% is a safe floor; over 35% is risky.</li></ul></div>
 <div class="m"><h4><b>σ</b> · Standard deviation of weekly points</h4><ul><li><span>Formula:</span> How far a player&#x27;s weekly scores typically sit from his average.</li><li><span>Example:</span> Two 15-PPG players: one scores 14, 15, 16 (σ ≈ 0.8); the other scores 3, 15, 27 (σ ≈ 9.8).</li><li><span>What it tells you:</span> Lower means steadier and more predictable; higher means boom-or-bust.</li><li><span>How to use it:</span> When you need a safe floor, favor low σ. When you&#x27;re a big underdog that week, a high-σ player gives you a better chance at a big score.</li></ul></div>
-<div class="m"><h4><b>Form</b> · Weekly points chart</h4><ul><li><span>Formula:</span> A small line chart of the player&#x27;s PPR points in each game of the window.</li><li><span>What it tells you:</span> The shape behind the averages: steady, spiky, rising or falling.</li></ul></div>
+<div class="m"><h4><b>Weekly pts</b> · Game-by-game chart</h4><ul><li><span>What it shows:</span> One bar per game played in the window, oldest on the left, newest on the right.</li><li><span>Colors:</span> Green = boom game (20+ PPR points; 12+ for kickers). Red = bust game (under 8; under 5 for kickers). Gray = in between.</li><li><span>Dashed line:</span> The player’s average points per game.</li><li><span>Scale:</span> The same for every player (0–40 points; 0–20 for kickers), so bar heights can be compared across players.</li><li><span>What it tells you:</span> Mostly gray bars near the line = steady; green and red mixed = boom-or-bust; bars rising toward the right = heating up, falling = cooling off.</li><li><span>Details:</span> Hover or tap a chart to see each week’s score.</li></ul></div>
 <p class="note">Data from nflverse (CC BY 4.0) and updates automatically once a day.</p>
 </div>
 </details></div>
@@ -420,7 +422,7 @@ var ts=tT?tg/tT:0,as=tA?ay/tA:0,l3=pts.slice(-3),ppg=sum(g,"pt")/G;
 var l3a=l3.reduce(function(x,y){return x+y},0)/l3.length;
 out.push({id:f.id,n:n,p:f.p,t:f.t,G:G,ppg:ppg,l3:l3a,tr:l3a-ppg,tgg:tg/G,ts:ts,as:as,wopr:1.5*ts+.7*as,
 racr:ay>0?sum(g,"ry")/ay:null,cg:ca/G,og:(ca+tg)/G,ypt:(ca+sum(g,"rc"))?(sum(g,"uy")+sum(g,"ry"))/(ca+sum(g,"rc")):0,
-ag:at/G,epa:sum(g,"ep")/G,boom:pts.filter(function(x){return x>=20}).length/G,bust:pts.filter(function(x){return x<8}).length/G,sd:sd(pts),sp:pts,tot:sum(g,"pt")})});
+ag:at/G,epa:sum(g,"ep")/G,boom:pts.filter(function(x){return x>=20}).length/G,bust:pts.filter(function(x){return x<8}).length/G,sd:sd(pts),sp:pts,wk:g.map(function(r){return r.w}),tot:sum(g,"pt")})});
 return out}
 function kcalc(S,W,q){
 var rs=krows.filter(function(r){return r.s===S&&r.reg!==false}),maxW=rs.reduce(function(m,r){return Math.max(m,r.w)},0),minW=W?maxW-W+1:0;
@@ -429,20 +431,23 @@ Object.keys(by).forEach(function(n){var g=by[n].sort(function(a,b){return a.w-b.
 if(q&&!nameHit(n,q)&&String(f.t).toLowerCase()!==q)return;
 var pts=g.map(function(r){return r.pt}),G=g.length,l3=pts.slice(-3),ppg=sum(g,"pt")/G,l3a=l3.reduce(function(x,y){return x+y},0)/l3.length,fa=sum(g,"fa"),xa=sum(g,"xa");
 out.push({id:f.id,n:n,p:"K",t:f.t,G:G,tot:sum(g,"pt"),ppg:ppg,l3:l3a,tr:l3a-ppg,fgg:sum(g,"fm")/G,fga:fa/G,fgp:fa?sum(g,"fm")/fa:null,f50:sum(g,"f50"),fl:g.reduce(function(m,r){return Math.max(m,r.fl)},0)||null,
-xpg:sum(g,"xm")/G,xpp:xa?sum(g,"xm")/xa:null,boom:pts.filter(function(x){return x>=12}).length/G,bust:pts.filter(function(x){return x<5}).length/G,sd:sd(pts),sp:pts})});
+xpg:sum(g,"xm")/G,xpp:xa?sum(g,"xm")/xa:null,boom:pts.filter(function(x){return x>=12}).length/G,bust:pts.filter(function(x){return x<5}).length/G,sd:sd(pts),sp:pts,wk:g.map(function(r){return r.w})})});
 return out}
 function kProj(d){var S=krows.reduce(function(m,r){return Math.max(m,r.s)},0);d.forEach(function(r){r.kproj=null;if(+$("season").value!==S||!games)return;var o=kinfo(r.n.toLowerCase(),0);
 if(o&&o.m&&!o.m.bye&&!o.sit&&o.G>1&&o.m.cur-o.last<=2)r.kproj=o.score})}
-var KCOLS=[["n","Player"],["tot","Total"],["G","G"],["ppg","PPG"],["kproj","Proj"],["l3","L3 PPG"],["tr","Trend"],["fgg","FG/G"],["fga","FGA/G"],["fgp","FG%"],["f50","50+"],["fl","Long"],["xpg","XP/G"],["xpp","XP%"],["boom","Boom%"],["bust","Bust%"],["sd","σ"],["sp","Form"]];
+var KCOLS=[["n","Player"],["tot","Total"],["G","G"],["ppg","PPG"],["kproj","Proj"],["l3","L3 PPG"],["tr","Trend"],["fgg","FG/G"],["fga","FGA/G"],["fgp","FG%"],["f50","50+"],["fl","Long"],["xpg","XP/G"],["xpp","XP%"],["boom","Boom%"],["bust","Bust%"],["sd","σ"],["sp","Weekly pts"]];
 var COLS=[["n","Player"],["tot","Total"],["G","G"],["ppg","PPG"],["proj","Proj (½ PPR)"],["projf","Proj (full PPR)"],["l3","L3 PPG"],["tr","Trend"],["tgg","Tgt/G"],["ts","Tgt%"],["as","AY%"],["wopr","WOPR"],["racr","RACR"],
-["cg","Car/G"],["og","Opp/G"],["ag","Att/G"],["ypt","Y/Touch"],["epa","EPA/G"],["boom","Boom%"],["bust","Bust%"],["sd","σ"],["sp","Form"]];
+["cg","Car/G"],["og","Opp/G"],["ag","Att/G"],["ypt","Y/Touch"],["epa","EPA/G"],["boom","Boom%"],["bust","Bust%"],["sd","σ"],["sp","Weekly pts"]];
 function fmt(k,v){if(v==null)return "–";
 if(k=="ts"||k=="as"||k=="boom"||k=="bust"||k=="fgp"||k=="xpp")return (v*100).toFixed(0)+"%";
 if(k=="f50"||k=="fl")return v;
 if(k=="racr"||k=="wopr")return v.toFixed(2);
 if(k=="G")return v;return v.toFixed(1)}
-function spark(a){if(a.length<2)return "";var w=70,h=20,mx=Math.max.apply(null,a.concat([1])),pts=a.map(function(v,i){return (i/(a.length-1)*w).toFixed(1)+","+(h-2-(v/mx)*(h-4)).toFixed(1)}).join(" ");
-return '<svg width="'+w+'" height="'+h+'" viewBox="0 0 '+w+' '+h+'"><polyline points="'+pts+'" fill="none" stroke="currentColor" stroke-width="1.6" style="color:var(--acc)"/></svg>'}
+function spark(a,wk,K){if(!a.length)return "";var hiT=K?12:20,loT=K?5:8,mx=K?20:40,n=a.length,bw=Math.max(3,Math.min(8,Math.floor(96/n)-2)),gap=2,w=n*(bw+gap)-gap,h=26,avg=a.reduce(function(x,y){return x+y},0)/n;
+function Y(v){return h-Math.max(1.5,Math.min(v,mx)/mx*h)}
+var bars=a.map(function(v,i){var c=v>=hiT?"var(--up)":v<loT?"var(--dn)":"var(--mut)";return '<rect x="'+i*(bw+gap)+'" y="'+Y(v).toFixed(1)+'" width="'+bw+'" height="'+(h-Y(v)).toFixed(1)+'" rx="1" fill="'+c+'"'+(v>=hiT||v<loT?'':' opacity=".55"')+'/>'}).join("");
+var tip="Weekly points ("+(K?"12+ boom, under 5 bust":"20+ boom, under 8 bust")+"; dashed line = average "+avg.toFixed(1)+"): "+a.map(function(v,i){return "Wk "+(wk?wk[i]:i+1)+" "+v.toFixed(1)}).join(", ");
+return '<span class="frm" title="'+tip+'" tabindex="0"><svg width="'+w+'" height="'+h+'" viewBox="0 0 '+w+' '+h+'" role="img" aria-label="'+tip+'">'+bars+'<line x1="0" x2="'+w+'" y1="'+Y(avg).toFixed(1)+'" y2="'+Y(avg).toFixed(1)+'" stroke="var(--ink)" stroke-width="1" stroke-dasharray="2 2" opacity=".6"/></svg></span>'}
 function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
 var projKey="",projMap={};
 function addProj(d){
@@ -458,20 +463,24 @@ function render(){
 var K=posF=="K",C=K?KCOLS:COLS;if(!C.some(function(c){return c[0]==sortK})){sortK="ppg";sortD=-1}
 var d=calc();if(!K)addProj(d);else kProj(d);d.sort(function(a,b){var x=a[sortK],y=b[sortK];if(sortK=="n")return sortD*x.localeCompare(y);return sortD*((x==null?-1:x)-(y==null?-1:y))});
 var GRP=K?[["",1],["Scoring",6],["Field goals",5],["Extra points",2],["Consistency",4]]:[["",1],["Scoring",7],["Receiving",5],["Workload",3],["Efficiency",2],["Consistency",4]],starts=K?{tot:1,fgg:1,xpg:1,boom:1}:{tot:1,tgg:1,cg:1,ypt:1,boom:1};
-var TIP={projf:"Projected full PPR points in the next game",tot:"Total PPR points in the selected window",proj:"Projected half PPR points in the next game. A dash means unavailable, on a bye, inactive lately, or too little data.",G:"Games played",ppg:"PPR points per game",l3:"Points per game, last 3 games",tr:"Last 3 games minus window average",tgg:"Targets per game",ts:"Share of team targets",as:"Share of team air yards",wopr:"Weighted opportunity rating",racr:"Receiving yards per air yard",cg:"Carries per game",og:"Carries plus targets per game",ag:"Pass attempts per game",ypt:"Yards per touch",epa:"Expected points added per game",boom:"Games with 20+ points",bust:"Games under 8 points",sd:"Week-to-week variation (lower is steadier)",sp:"Weekly points"};
+var TIP={projf:"Projected full PPR points in the next game",tot:"Total PPR points in the selected window",proj:"Projected half PPR points in the next game. A dash means unavailable, on a bye, inactive lately, or too little data.",G:"Games played",ppg:"PPR points per game",l3:"Points per game, last 3 games",tr:"Last 3 games minus window average",tgg:"Targets per game",ts:"Share of team targets",as:"Share of team air yards",wopr:"Weighted opportunity rating",racr:"Receiving yards per air yard",cg:"Carries per game",og:"Carries plus targets per game",ag:"Pass attempts per game",ypt:"Yards per touch",epa:"Expected points added per game",boom:"Games with 20+ points",bust:"Games under 8 points",sd:"Week-to-week variation (lower is steadier)",sp:"One bar per game, oldest to newest. Green = boom game, red = bust game, gray = in between; dashed line = average. All players share the same scale. Hover or tap a chart for each week’s score."};
 if(K){TIP.tot="Total kicker points (ESPN standard) in the selected window";TIP.ppg="Kicker points per game";TIP.boom="Games with 12+ points";TIP.bust="Games under 5 points";}
 TIP.kproj="Projected kicker points (ESPN standard) in the next game. A dash means unavailable, on a bye, already played this week, inactive lately, or too little data.";TIP.fgg="Field goals made per game";TIP.fga="Field goal attempts per game";TIP.fgp="Field goal accuracy";TIP.f50="Field goals made from 50+ yards";TIP.fl="Longest field goal made";TIP.xpg="Extra points made per game";TIP.xpp="Extra point accuracy";
 function cls(k){return (starts[k]?" g":"")+(k==sortK?" sel":"")}
 $("t").tHead.innerHTML='<tr class="grp">'+GRP.map(function(g,i){return '<th colspan="'+g[1]+'"'+(i?' class="g"':"")+'>'+g[0]+"</th>"}).join("")+'</tr><tr class="cols">'+C.map(function(c){return '<th data-k="'+c[0]+'" title="'+(TIP[c[0]]||"")+'" class="'+(starts[c[0]]?"g":"")+(c[0]==sortK?" s":"")+'">'+c[1]+(c[0]==sortK?(sortD>0?" ▲":" ▼"):"")+"</th>"}).join("")+"</tr>";
 $("t").tBodies[0].innerHTML=d.length?d.map(function(r,i){return "<tr"+(r.n===pickName?' class="hit"':"")+">"+C.map(function(c){var k=c[0];
 if(k=="n")return '<td><span class="rk">'+(i+1)+'</span><span class="nm"><span class="fn">'+esc(r.n)+'</span><span class="sn">'+esc(r.n.replace(/^(\S)\S*\s+/,"$1. "))+'</span></span>'+badge(r.id,r.t)+'<span class="pos '+esc(r.p)+'">'+esc(r.p)+"</span> <span class='pill'>"+esc(r.t)+"</span></td>";
-if(k=="sp")return "<td>"+spark(r.sp)+"</td>";
+if(k=="sp")return '<td class="sp">'+spark(r.sp,r.wk,K)+"</td>";
 if(k=="tr")return '<td class="'+(r.tr>=0?"up":"dn")+cls(k)+'">'+(r.tr>=0?"+":"")+r.tr.toFixed(1)+"</td>";
 return '<td class="'+cls(k)+'">'+fmt(k,r[k])+"</td>"}).join("")+"</tr>"}).join(""):'<tr><td colspan="'+C.length+'" class="empty" style="text-align:left;padding:18px;white-space:normal">'+emptyMsg()+"</td></tr>";
 var hr=$("t").querySelector("tr.hit");if(hr&&scrollHit){scrollHit=false;hr.scrollIntoView({block:"nearest"})}
 var ws=rows.filter(function(r){return r.s==+$("season").value}).reduce(function(m,r){return Math.max(m,r.w)},0);
 $("info").textContent=rows.length?(d.length+" "+(K?"kickers":"players")+" · through week "+ws+(K?" · ESPN standard kicker scoring":"")):""}
 var scrollHit=false;
+(function(){var tip=null;function hide(){if(tip){tip.remove();tip=null}}
+$("t").addEventListener("click",function(e){var f=e.target.closest(".frm");hide();if(!f)return;tip=document.createElement("div");tip.id="frmtip";tip.textContent=f.getAttribute("title");document.body.appendChild(tip);
+var r=f.getBoundingClientRect(),tw=tip.offsetWidth;tip.style.left=Math.max(8,Math.min(innerWidth-tw-8,r.right-tw))+"px";tip.style.top=(r.bottom+6+tip.offsetHeight>innerHeight?r.top-tip.offsetHeight-6:r.bottom+6)+"px";e.stopPropagation()});
+document.addEventListener("click",hide);addEventListener("scroll",hide,true)})();
 function emptyMsg(){var raw=$("q").value.trim(),q=norm(raw);
 if(!q)return "No players to show. If the page just opened, data may still be loading.";
 if(hidPos)return (hidPos==1?"1 matching player is":hidPos+" matching players are")+" outside the "+esc(posF=="ALL"?"W/R/T":posF)+" filter.<button data-act=\"allpos\">Show all positions</button>";
