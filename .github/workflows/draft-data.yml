@@ -1,0 +1,37 @@
+name: Update 2027 draft prospects
+
+on:
+  schedule:
+    # Weekly, Tuesday 5 AM Pacific (after weekend college games)
+    - cron: "0 13 * * 2"
+  workflow_dispatch: {}
+
+permissions:
+  contents: write
+
+concurrency:
+  group: update-fantasy-data
+
+jobs:
+  draft:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: College stats from CollegeFootballData.com
+        env:
+          CFBD_KEY: ${{ secrets.CFBD_KEY }}
+        run: python3 scripts/draft_stats.py
+
+      - name: Save changes
+        run: |
+          git config user.name "github-actions"
+          git config user.email "actions@github.com"
+          git add -A data
+          if git diff --cached --quiet; then
+            echo "No new draft data."
+          else
+            git commit -m "Update 2027 draft prospect stats"
+            git pull --rebase
+            git push
+          fi

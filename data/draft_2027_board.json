@@ -1,0 +1,499 @@
+{
+ "draft": 2027,
+ "sources": [
+  {
+   "name": "NFL Draft Mock consensus big board",
+   "url": "https://nfldraftmock.com/2027/big-board/",
+   "as_of": "2026-08-14",
+   "field": "cons"
+  },
+  {
+   "name": "Mel Kiper Jr. big board and position rankings (ESPN)",
+   "url": "https://www.espn.com/nfl/draft2027/story/_/id/50182998/2027-nfl-draft-rankings-kiper-big-board-top-prospects",
+   "as_of": "2026-12-04",
+   "field": "kpos/kov"
+  }
+ ],
+ "players": [
+  {
+   "name": "Dante Moore",
+   "pos": "QB",
+   "school": "Oregon",
+   "cons": 6,
+   "kpos": 5,
+   "kov": null
+  },
+  {
+   "name": "Arch Manning",
+   "pos": "QB",
+   "school": "Texas",
+   "cons": 7,
+   "kpos": null,
+   "kov": null
+  },
+  {
+   "name": "CJ Carr",
+   "pos": "QB",
+   "school": "Notre Dame",
+   "cons": 48,
+   "kpos": 2,
+   "kov": 3
+  },
+  {
+   "name": "Drake Lindsey",
+   "pos": "QB",
+   "school": "Minnesota",
+   "cons": 49,
+   "kpos": null,
+   "kov": null
+  },
+  {
+   "name": "Trinidad Chambliss",
+   "pos": "QB",
+   "school": "Ole Miss",
+   "cons": 65,
+   "kpos": null,
+   "kov": null
+  },
+  {
+   "name": "Jayden Maiava",
+   "pos": "QB",
+   "school": "USC",
+   "cons": 96,
+   "kpos": null,
+   "kov": null
+  },
+  {
+   "name": "Darian Mensah",
+   "pos": "QB",
+   "school": "Miami",
+   "cons": 104,
+   "kpos": 3,
+   "kov": 7
+  },
+  {
+   "name": "Drew Mestemaker",
+   "pos": "QB",
+   "school": "Oklahoma State",
+   "cons": 105,
+   "kpos": 1,
+   "kov": 2
+  },
+  {
+   "name": "Brendan Sorsby",
+   "pos": "QB",
+   "school": "Texas Tech",
+   "cons": 112,
+   "kpos": null,
+   "kov": null
+  },
+  {
+   "name": "Josh Hoover",
+   "pos": "QB",
+   "school": "Indiana",
+   "cons": 122,
+   "kpos": null,
+   "kov": null
+  },
+  {
+   "name": "Julian Sayin",
+   "pos": "QB",
+   "school": "Ohio State",
+   "cons": 146,
+   "kpos": null,
+   "kov": null
+  },
+  {
+   "name": "LaNorris Sellers",
+   "pos": "QB",
+   "school": "South Carolina",
+   "cons": 159,
+   "kpos": null,
+   "kov": null
+  },
+  {
+   "name": "Austin Simmons",
+   "pos": "QB",
+   "school": "Missouri",
+   "cons": null,
+   "kpos": 4,
+   "kov": 15
+  },
+  {
+   "name": "Jadan Baugh",
+   "pos": "RB",
+   "school": "Florida",
+   "cons": 14,
+   "kpos": 1,
+   "kov": null
+  },
+  {
+   "name": "Kewan Lacy",
+   "pos": "RB",
+   "school": "Ole Miss",
+   "cons": 15,
+   "kpos": 5,
+   "kov": null
+  },
+  {
+   "name": "LJ Martin",
+   "pos": "RB",
+   "school": "BYU",
+   "cons": 53,
+   "kpos": 2,
+   "kov": null
+  },
+  {
+   "name": "Isaac Brown",
+   "pos": "RB",
+   "school": "Louisville",
+   "cons": 67,
+   "kpos": null,
+   "kov": null
+  },
+  {
+   "name": "Antwan Raymond",
+   "pos": "RB",
+   "school": "Rutgers",
+   "cons": 72,
+   "kpos": null,
+   "kov": null
+  },
+  {
+   "name": "Ahmad Hardy",
+   "pos": "RB",
+   "school": "Missouri",
+   "cons": 80,
+   "kpos": null,
+   "kov": null
+  },
+  {
+   "name": "Raleek Brown",
+   "pos": "RB",
+   "school": "Texas",
+   "cons": 90,
+   "kpos": null,
+   "kov": null
+  },
+  {
+   "name": "Justice Haynes",
+   "pos": "RB",
+   "school": "Georgia Tech",
+   "cons": 98,
+   "kpos": null,
+   "kov": null
+  },
+  {
+   "name": "Hollywood Smothers",
+   "pos": "RB",
+   "school": "Texas",
+   "cons": 103,
+   "kpos": null,
+   "kov": null
+  },
+  {
+   "name": "Will Henderson III",
+   "pos": "RB",
+   "school": "UTSA",
+   "cons": 150,
+   "kpos": null,
+   "kov": null
+  },
+  {
+   "name": "Cam Cook",
+   "pos": "RB",
+   "school": "West Virginia",
+   "cons": 172,
+   "kpos": null,
+   "kov": null
+  },
+  {
+   "name": "Mark Fletcher Jr.",
+   "pos": "RB",
+   "school": "Miami",
+   "cons": 203,
+   "kpos": null,
+   "kov": null
+  },
+  {
+   "name": "Nate Frazier",
+   "pos": "RB",
+   "school": "Georgia",
+   "cons": 249,
+   "kpos": 3,
+   "kov": null
+  },
+  {
+   "name": "Dylan Riley",
+   "pos": "RB",
+   "school": "Boise State",
+   "cons": null,
+   "kpos": 4,
+   "kov": null
+  },
+  {
+   "name": "Jeremiah Smith",
+   "pos": "WR",
+   "school": "Ohio State",
+   "cons": 1,
+   "kpos": 1,
+   "kov": 1
+  },
+  {
+   "name": "Charlie Becker",
+   "pos": "WR",
+   "school": "Indiana",
+   "cons": 3,
+   "kpos": 2,
+   "kov": 6
+  },
+  {
+   "name": "Cam Coleman",
+   "pos": "WR",
+   "school": "Texas",
+   "cons": 8,
+   "kpos": null,
+   "kov": null
+  },
+  {
+   "name": "Omarion Miller",
+   "pos": "WR",
+   "school": "Arizona State",
+   "cons": 23,
+   "kpos": null,
+   "kov": null
+  },
+  {
+   "name": "Mario Craver",
+   "pos": "WR",
+   "school": "Texas A&M",
+   "cons": 25,
+   "kpos": null,
+   "kov": null
+  },
+  {
+   "name": "Amare Thomas",
+   "pos": "WR",
+   "school": "Houston",
+   "cons": 43,
+   "kpos": null,
+   "kov": null
+  },
+  {
+   "name": "Nick Marsh",
+   "pos": "WR",
+   "school": "Indiana",
+   "cons": 51,
+   "kpos": 5,
+   "kov": 23
+  },
+  {
+   "name": "Wyatt Young",
+   "pos": "WR",
+   "school": "Oklahoma State",
+   "cons": 52,
+   "kpos": null,
+   "kov": null
+  },
+  {
+   "name": "Junior Sherrill",
+   "pos": "WR",
+   "school": "Vanderbilt",
+   "cons": 68,
+   "kpos": null,
+   "kov": null
+  },
+  {
+   "name": "Eric Singleton Jr.",
+   "pos": "WR",
+   "school": "Florida",
+   "cons": 74,
+   "kpos": null,
+   "kov": null
+  },
+  {
+   "name": "Ryan Coleman-Williams",
+   "pos": "WR",
+   "school": "Alabama",
+   "cons": 75,
+   "kpos": null,
+   "kov": null
+  },
+  {
+   "name": "T.J. Moore",
+   "pos": "WR",
+   "school": "Clemson",
+   "cons": 79,
+   "kpos": null,
+   "kov": null
+  },
+  {
+   "name": "Tre Richardson",
+   "pos": "WR",
+   "school": "Louisville",
+   "cons": 85,
+   "kpos": null,
+   "kov": null
+  },
+  {
+   "name": "Bryant Wesco Jr.",
+   "pos": "WR",
+   "school": "Clemson",
+   "cons": 91,
+   "kpos": null,
+   "kov": null
+  },
+  {
+   "name": "KJ Duff",
+   "pos": "WR",
+   "school": "Rutgers",
+   "cons": 100,
+   "kpos": null,
+   "kov": 25
+  },
+  {
+   "name": "Cooper Barkate",
+   "pos": "WR",
+   "school": "Miami",
+   "cons": 113,
+   "kpos": null,
+   "kov": null
+  },
+  {
+   "name": "Mike Matthews",
+   "pos": "WR",
+   "school": "Tennessee",
+   "cons": 125,
+   "kpos": null,
+   "kov": null
+  },
+  {
+   "name": "Ryan Wingo",
+   "pos": "WR",
+   "school": "Texas",
+   "cons": 128,
+   "kpos": null,
+   "kov": null
+  },
+  {
+   "name": "Braylon Staley",
+   "pos": "WR",
+   "school": "Tennessee",
+   "cons": 144,
+   "kpos": null,
+   "kov": null
+  },
+  {
+   "name": "Reed Harris",
+   "pos": "WR",
+   "school": "Arizona State",
+   "cons": 199,
+   "kpos": 3,
+   "kov": 18
+  },
+  {
+   "name": "Jaden Greathouse",
+   "pos": "WR",
+   "school": "Notre Dame",
+   "cons": 214,
+   "kpos": null,
+   "kov": null
+  },
+  {
+   "name": "Jackson Harris",
+   "pos": "WR",
+   "school": "LSU",
+   "cons": null,
+   "kpos": 4,
+   "kov": 21
+  },
+  {
+   "name": "Jamari Johnson",
+   "pos": "TE",
+   "school": "Oregon",
+   "cons": 20,
+   "kpos": 1,
+   "kov": null
+  },
+  {
+   "name": "Chris Corbo",
+   "pos": "TE",
+   "school": "Georgia Tech",
+   "cons": 62,
+   "kpos": null,
+   "kov": null
+  },
+  {
+   "name": "Trey'Dez Green",
+   "pos": "TE",
+   "school": "LSU",
+   "cons": 77,
+   "kpos": 2,
+   "kov": null
+  },
+  {
+   "name": "Andrew Rappleyea",
+   "pos": "TE",
+   "school": "Penn State",
+   "cons": 78,
+   "kpos": null,
+   "kov": null
+  },
+  {
+   "name": "Peter Clarke",
+   "pos": "TE",
+   "school": "Temple",
+   "cons": 83,
+   "kpos": null,
+   "kov": null
+  },
+  {
+   "name": "Brody Foley",
+   "pos": "TE",
+   "school": "Louisville",
+   "cons": 107,
+   "kpos": null,
+   "kov": null
+  },
+  {
+   "name": "Dorian Thomas",
+   "pos": "TE",
+   "school": "California",
+   "cons": 130,
+   "kpos": null,
+   "kov": null
+  },
+  {
+   "name": "DJ Vonnahme",
+   "pos": "TE",
+   "school": "Iowa",
+   "cons": 148,
+   "kpos": null,
+   "kov": null
+  },
+  {
+   "name": "Luke Reynolds",
+   "pos": "TE",
+   "school": "Virginia Tech",
+   "cons": 185,
+   "kpos": 3,
+   "kov": null
+  },
+  {
+   "name": "Willie Rodriguez",
+   "pos": "TE",
+   "school": "Kentucky",
+   "cons": null,
+   "kpos": 4,
+   "kov": null
+  },
+  {
+   "name": "Patrick Overmyer",
+   "pos": "TE",
+   "school": "Houston",
+   "cons": null,
+   "kpos": 5,
+   "kov": null
+  }
+ ]
+}
