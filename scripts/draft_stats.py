@@ -7,7 +7,7 @@ Without a key it does nothing, and the site shows the board without stats.
 import json, os, re, sys, time, urllib.parse, urllib.request
 from datetime import datetime, timezone
 
-KEY = os.environ.get("CFBD_KEY", "").strip()
+KEY = re.sub(r"(?i)^bearer\s+", "", os.environ.get("CFBD_KEY", "").strip()).strip().strip("'\"").strip()
 BASE = "https://api.collegefootballdata.com"
 BOARD = "data/draft_2027_board.json"
 OUT = "data/draft_2027.json"
@@ -27,7 +27,7 @@ def get(path, **params):
                 return json.load(r)
         except urllib.error.HTTPError as e:
             if e.code in (401, 403):
-                sys.exit("CollegeFootballData rejected the key (HTTP %d). Check the CFBD_KEY secret." % e.code)
+                sys.exit("CollegeFootballData rejected the key (HTTP %d). The saved key is %d characters long. Re-copy it from the CollegeFootballData email and save it again as CFBD_KEY." % (e.code, len(KEY)))
             if e.code == 429 or e.code >= 500:
                 time.sleep(5 * (attempt + 1)); continue
             raise
