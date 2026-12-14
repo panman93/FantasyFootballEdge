@@ -83,6 +83,7 @@ details summary{cursor:pointer;font-weight:600}
 <section class="card" id="cmp">
 <h2>Who should I start?</h2>
 <div class="row"><div class="ac"><input id="p1" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" role="combobox" aria-autocomplete="list" placeholder="Player 1" aria-label="Player 1"><ul class="acl" id="p1l" role="listbox" hidden></ul></div><span class="pill">vs</span><div class="ac"><input id="p2" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" role="combobox" aria-autocomplete="list" placeholder="Player 2" aria-label="Player 2"><ul class="acl" id="p2l" role="listbox" hidden></ul></div></div>
+<div class="row" style="margin-top:10px"><label for="cw" class="note" style="margin:0">Week</label><select id="cw" aria-label="Week to compare"><option value="0">This week</option></select></div>
 <div id="cmpout" aria-live="polite"></div>
 <details id="fx"><summary>Show the formula</summary><div id="fxbody"></div></details>
 </section>
@@ -233,14 +234,26 @@ return '<td class="'+cls(k)+'">'+fmt(k,r[k])+"</td>"}).join("")+"</tr>"}).join("
 var ws=rows.filter(function(r){return r.s==+$("season").value}).reduce(function(m,r){return Math.max(m,r.w)},0);
 $("info").textContent=rows.length?(d.length+" players · through week "+ws):""}
 var games=null,schedFail=false;
-function nextGame(team){
+function nextGame(team,pk){
 var cut=new Date(Date.now()-2*864e5).toISOString().slice(0,10);
 var up=games.filter(function(g){return g.result===""&&g.day>=cut}).sort(function(a,b){return a.day<b.day?-1:1});
 if(!up.length)return null;
-var wk=up[0].week,g=up.filter(function(x){return x.home==team||x.away==team})[0];
+var wk=up[0].week,g;
+if(pk&&pk>wk){g=games.filter(function(x){return x.week==pk&&(x.home==team||x.away==team)})[0];
+return g?{g:g,week:pk,opp:g.home==team?g.away:g.home,at:g.home==team?"vs":"at",day:g.day,bye:0,cur:wk,pick:pk}:{g:null,week:pk,bye:pk,cur:wk,pick:pk}}
+g=up.filter(function(x){return x.home==team||x.away==team})[0];
 if(!g)return null;
 var played=games.some(function(x){return x.week==wk&&(x.home==team||x.away==team)});
 return {g:g,week:g.week,opp:g.home==team?g.away:g.home,at:g.home==team?"vs":"at",day:g.day,bye:!played?wk:0,cur:wk}}
+function weeksLeft(){
+var cut=new Date(Date.now()-2*864e5).toISOString().slice(0,10),w={};
+games.forEach(function(g){if(g.result===""&&g.day>=cut&&g.type=="REG")w[g.week]=1});
+return Object.keys(w).map(Number).sort(function(a,b){return a-b})}
+function cmpWeeks(){
+var sel=$("cw"),ws=games?weeksLeft():[],sig=ws.join();
+if(sel.dataset.sig===sig)return;sel.dataset.sig=sig;var keep=+sel.value;
+sel.innerHTML=ws.length?ws.map(function(w,i){return '<option value="'+(i?w:0)+'">Week '+w+(i?"":" (this week)")+"</option>"}).join(""):'<option value="0">This week</option>';
+if(ws.indexOf(keep)>0)sel.value=String(keep)}
 function allowed(all,pos){
 var t={};all.forEach(function(r){if(r.p!=pos||!r.o)return;var x=t[r.o]||(t[r.o]={pts:0,w:{}});x.pts+=r.pt;x.w[r.w]=1});
 var l=Object.keys(t).map(function(k){return {t:k,v:t[k].pts/Object.keys(t[k].w).length}}).sort(function(a,b){return b.v-a.v});
@@ -274,7 +287,7 @@ if(games){var m=nextGame(team);return m&&!m.bye?injuries[id+"|"+m.week]||"":""}
 return ""}
 function badge(id,team){var k=statusOf(id,team),t=STAT[k];return t?'<span class="inj '+(t[2]?"out":t[0])+'" title="'+t[1]+'">'+t[0]+"</span>":""}
 function mean(a){return a.reduce(function(x,y){return x+y},0)/(a.length||1)}
-function info(name,all){
+function info(name,all,pk){
 var g=all.filter(function(r){return r.n.toLowerCase()==name&&r.reg!==false}).sort(function(a,b){return a.w-b.w});
 if(!g.length)return null;
 var f=g[g.length-1],l3=g.slice(-3),G=g.length;
@@ -288,13 +301,14 @@ var x={ppg:o.ppg,l3:o.l3,base:(G*(.9*o.ppg+.1*o.l3)+3*mean(top))/(G+3),tg:av("tg
 tg3:av("tg",l3),ca3:av("ca",l3),mu:0,imp:22.5,q:0,wind:0,cold:0};
 var sn=g.map(function(r){return snaps[r.id+"|"+r.w]}).filter(function(v){return v!=null});
 x.snap=mean(sn);x.snap3=mean(sn.slice(-3));o.snap=sn.length?x.snap3:null;
-if(games){o.m=nextGame(f.t);if(o.m&&!o.m.bye){var gm=o.m.g,a=allowed(all,f.p);
+if(games){o.m=nextGame(f.t,pk);if(o.m&&!o.m.bye){var gm=o.m.g,a=allowed(all,f.p);
 a.list.forEach(function(y,i){if(y.t==o.m.opp){o.allow=y.v;o.rank=i+1;o.of=a.list.length;x.mu=y.v/a.avg-1}});
 if(gm.total!==""&&gm.spread!==""){x.imp=(+gm.total+(gm.home==f.t?1:-1)*gm.spread)/2;o.imp=x.imp}
 var w=wxNow[gm.home+gm.day];if(w){x.wind=w.wind;x.cold=w.cold}
 }}
 o.status=statusOf(f.id,f.t);o.sit=!!(STAT[o.status]&&STAT[o.status][2]);
-if(o.status=="Questionable"||o.status=="Doubtful")x.q=1;
+o.later=!!(o.m&&o.m.pick&&/^(Out|Doubtful|Questionable)$/.test(o.status));if(o.later)o.sit=false;
+if(!o.later&&(o.status=="Questionable"||o.status=="Doubtful"))x.q=1;
 var M=MODEL[f.p],v=x.base*(1+.1*x.mu);o.full=!!(sn.length&&o.imp!=null);
 if(o.full){v=M.c;Object.keys(M.w).forEach(function(k){v+=M.w[k]*x[k]})}
 o.score=Math.max(0,v);o.half=Math.max(0,o.score-.5*x.rec);var hq={QB:[-1.592,1.542],RB:[-1.832,1.762],WR:[-1.867,1.764],TE:[-1.776,1.561]}[f.p],hs=Math.sqrt(Math.max(o.half,4));o.hlo=Math.max(0,o.half+hq[0]*hs);o.hhi=o.half+hq[1]*hs;var sp=Math.sqrt(Math.max(o.score,4));o.lo=Math.max(0,o.score+M.q[0]*sp);o.hi=o.score+M.q[1]*sp;return o}
@@ -305,31 +319,32 @@ $("fxbody").innerHTML=["QB","RB","WR","TE"].map(function(p){var M=MODEL[p];retur
 function compare(){
 var S=rows.reduce(function(m,r){return Math.max(m,r.s)},0),all=rows.filter(function(r){return r.s===S});
 var v=[$("p1").value,$("p2").value].map(function(x){return x.trim().toLowerCase()}),out=$("cmpout");
-if(!v[0]||!v[1]){out.innerHTML='<p class="note">Pick two players to compare their next matchup.</p>';return}
-var a=info(v[0],all),b=info(v[1],all);
+cmpWeeks();var PK=+$("cw").value||0;
+if(!v[0]||!v[1]){out.innerHTML='<p class="note">Pick two players and a week to compare their matchups.</p>';return}
+var a=info(v[0],all,PK),b=info(v[1],all,PK);
 if(!a||!b){out.innerHTML='<p class="note">Choose both names from the dropdown list.</p>';return}
 if(a.n==b.n){out.innerHTML='<p class="note">Choose two different players.</p>';return}
 var msg,d=a.score-b.score,w=d>0?a:b,outA=a.sit,outB=b.sit;
-if(outA||outB){var say=function(p){return esc(p.n)+" is unavailable ("+STAT[p.status][1]+")."};msg=outA&&outB?say(a)+" "+say(b):say(outA?a:b)+" Start "+esc((outA?b:a).n)+" if he is playing this week."}
+if(outA||outB){var say=function(p){return esc(p.n)+" is unavailable ("+STAT[p.status][1]+")."};msg=outA&&outB?say(a)+" "+say(b):say(outA?a:b)+" Start "+esc((outA?b:a).n)+" if he is playing "+(PK?"in Week "+PK:"this week")+"."}
 else if(!games)msg=schedFail?"The schedule didn’t load, so no pick yet. Refresh to try again.":"Loading the schedule…";
-else if(!a.m||!b.m||a.m.bye||b.m.bye||a.m.week!==a.m.cur||b.m.week!==b.m.cur){msg=[a,b].map(function(x){
+else if(!a.m||!b.m||a.m.bye||b.m.bye||a.m.week!==(a.m.pick||a.m.cur)||b.m.week!==(b.m.pick||b.m.cur)){msg=[a,b].map(function(x){
 if(!x.m)return esc(x.n)+" has no games left.";if(x.m.bye)return esc(x.n)+" has a bye in Week "+x.m.bye+".";
-if(x.m.week!==x.m.cur)return esc(x.n)+" already played in Week "+x.m.cur+".";return ""}).join(" ").trim()}
+if(x.m.week!==(x.m.pick||x.m.cur))return esc(x.n)+" already played in Week "+x.m.cur+".";return ""}).join(" ").trim();if(!PK&&a.m&&b.m&&a.m.week!==a.m.cur&&b.m.week!==b.m.cur)msg+=" Pick Week "+(a.m.cur+1)+" above to compare their next games."}
 else msg=Math.abs(d)<1.5?"Close call. Slight edge: "+esc(w.n):"Start "+esc(w.n);
 function row(label,x,y,hi,low){var wa="",wb="";
 if(typeof hi=="number"&&typeof low=="number"&&hi!=low){var better=label=="Under 8 points"?hi<low:hi>low;wa=better?"win":"";wb=better?"":"win"}
 return "<tr><td>"+label+'</td><td class="'+wa+'">'+x+'</td><td class="'+wb+'">'+y+"</td></tr>"}
-function mt(x){return x.m?"Wk "+x.m.week+" "+x.m.at+" "+esc(x.m.opp):"–"}
+function mt(x){return x.m&&x.m.pick&&x.m.bye?"Bye in Wk "+x.m.bye:x.m?"Wk "+x.m.week+" "+x.m.at+" "+esc(x.m.opp):"–"}
 function al(x){return x.allow!=null?x.allow.toFixed(1)+" (#"+x.rank+" of "+x.of+")":"–"}
 function pc(x){return (x*100).toFixed(0)+"%"}
 var hd=a.half-b.half;if(!a.sit&&!b.sit&&/^(Start|Close call)/.test(msg)){var hm=Math.abs(hd)<1.5?"Close call. Slight edge: "+esc((hd>0?a:b).n):"Start "+esc((hd>0?a:b).n);msg=hm===msg?"Full and half PPR: "+msg:"Full PPR: "+msg+"<br>Half PPR: "+hm}
 out.innerHTML='<div class="verdict">'+msg+'</div><table class="ct"><tr><th></th><th>'+esc(a.n)+" · "+a.p+" "+esc(a.t)+"</th><th>"+esc(b.n)+" · "+b.p+" "+esc(b.t)+"</th></tr>"+
 row("Next game",mt(a),mt(b))+'<tr><td>Weather</td><td id="cwa">–</td><td id="cwb">–</td></tr>'+row("Points per game",a.ppg.toFixed(1),b.ppg.toFixed(1),a.ppg,b.ppg)+row("Last 3 games",a.l3.toFixed(1),b.l3.toFixed(1),a.l3,b.l3)+
 row("Carries + targets per game",a.opp.toFixed(1),b.opp.toFixed(1),a.opp,b.opp)+row("20+ point games",pc(a.boom),pc(b.boom),a.boom,b.boom)+row("Under 8 points",pc(a.bust),pc(b.bust),a.bust,b.bust)+
-row("Share of offensive snaps, last 3",a.snap!=null?pc(a.snap):"–",b.snap!=null?pc(b.snap):"–",a.snap,b.snap)+row("Team points expected from betting lines",a.imp!=null?a.imp.toFixed(1):"–",b.imp!=null?b.imp.toFixed(1):"–",a.imp,b.imp)+row("Injury status",a.status?STAT[a.status][1]:"Not listed",b.status?STAT[b.status][1]:"Not listed")+row("Opponent allows to position, per game",al(a),al(b),a.allow,b.allow)+row("Games played",a.G,b.G)+row("Estimated score, full PPR",a.sit?"–":a.score.toFixed(1),b.sit?"–":b.score.toFixed(1),a.sit||b.sit?null:a.score,a.sit||b.sit?null:b.score)+row("Estimated score, half PPR",a.sit?"–":a.half.toFixed(1),b.sit?"–":b.half.toFixed(1),a.sit||b.sit?null:a.half,a.sit||b.sit?null:b.half)+row("Likely range, full PPR",a.sit?"–":a.lo.toFixed(0)+" to "+a.hi.toFixed(0),b.sit?"–":b.lo.toFixed(0)+" to "+b.hi.toFixed(0))+row("Likely range, half PPR",a.sit?"–":a.hlo.toFixed(0)+" to "+a.hhi.toFixed(0),b.sit?"–":b.hlo.toFixed(0)+" to "+b.hhi.toFixed(0))+
+row("Share of offensive snaps, last 3",a.snap!=null?pc(a.snap):"–",b.snap!=null?pc(b.snap):"–",a.snap,b.snap)+row("Team points expected from betting lines",a.imp!=null?a.imp.toFixed(1):"–",b.imp!=null?b.imp.toFixed(1):"–",a.imp,b.imp)+row(PK?"Injury status (latest report)":"Injury status",a.status?STAT[a.status][1]:"Not listed",b.status?STAT[b.status][1]:"Not listed")+row("Opponent allows to position, per game",al(a),al(b),a.allow,b.allow)+row("Games played",a.G,b.G)+row("Estimated score, full PPR",a.sit?"–":a.score.toFixed(1),b.sit?"–":b.score.toFixed(1),a.sit||b.sit?null:a.score,a.sit||b.sit?null:b.score)+row("Estimated score, half PPR",a.sit?"–":a.half.toFixed(1),b.sit?"–":b.half.toFixed(1),a.sit||b.sit?null:a.half,a.sit||b.sit?null:b.half)+row("Likely range, full PPR",a.sit?"–":a.lo.toFixed(0)+" to "+a.hi.toFixed(0),b.sit?"–":b.lo.toFixed(0)+" to "+b.hi.toFixed(0))+row("Likely range, half PPR",a.sit?"–":a.hlo.toFixed(0)+" to "+a.hhi.toFixed(0),b.sit?"–":b.hlo.toFixed(0)+" to "+b.hhi.toFixed(0))+
 '</table><p class="note">Half PPR is the full PPR estimate minus half a point per catch the player averages. The player list shows projections in both half and full PPR; its other stats use full PPR. #1 means the easiest matchup. Each position has its own formula, using recent scoring, snaps, workload, betting lines and, for some positions, matchup, weather or injury status. Tested on 2024–2025 it picked the higher scorer about 63% of the time, and about 53% when estimates were within 1.5 points. Scores should land in the likely range about 6 times in 10. Check injury news before lineups lock.</p>';
-var warn=[];[a,b].forEach(function(p){if(p.status=="Questionable"||p.status=="Doubtful")warn.push(esc(p.n)+" is listed "+esc(p.status)+". Confirm he is playing before lineups lock.");if(p.status=="PS")warn.push(esc(p.n)+" is on a practice squad. He plays only if elevated.");if(!p.full&&!p.sit&&p.m&&!p.m.bye)warn.push(esc(p.n)+": snap or betting data is missing, so a simpler estimate is used.");if(p.deep)warn.push(esc(p.n)+" scores below the level the formula was tested on, so treat the estimate with caution.");if(!p.sit&&p.m&&!p.m.bye&&p.m.cur-p.last>2)warn.push(esc(p.n)+" has not played since Week "+p.last+". Check that he is healthy.")});
-if(!injOk)warn.push("Injury reports did not load.");
+var warn=[];[a,b].forEach(function(p){if(!p.later&&(p.status=="Questionable"||p.status=="Doubtful"))warn.push(esc(p.n)+" is listed "+esc(p.status)+". Confirm he is playing before lineups lock.");if(p.status=="PS")warn.push(esc(p.n)+" is on a practice squad. He plays only if elevated.");if(p.later)warn.push(esc(p.n)+" is listed "+esc(p.status)+" for Week "+p.m.cur+". Check that he is back by Week "+p.m.pick+".");if(!p.full&&!p.sit&&p.m&&!p.m.bye)warn.push(esc(p.n)+(p.m.pick&&p.imp==null?": betting lines for Week "+p.m.pick+" aren’t posted yet, so a simpler estimate is used.":": snap or betting data is missing, so a simpler estimate is used."));if(p.deep)warn.push(esc(p.n)+" scores below the level the formula was tested on, so treat the estimate with caution.");if(!p.sit&&p.m&&!p.m.bye&&p.m.cur-p.last>2)warn.push(esc(p.n)+" has not played since Week "+p.last+". Check that he is healthy.")});
+if(!injOk)warn.push("Injury reports did not load.");if(PK&&a.m&&a.m.cur)warn.unshift("Week "+PK+" is "+(PK-a.m.cur)+" week"+(PK-a.m.cur>1?"s":"")+" away. The estimate uses stats so far; injuries, betting lines and weather can change before then.");
 if(warn.length)out.innerHTML+='<p class="note"><b>'+warn.join("<br>")+"</b></p>";
 [[a,"cwa"],[b,"cwb"]].forEach(function(p){if(!p[0].m||p[0].m.bye)return;var gm=p[0].m.g,key=gm.home+gm.day;weather(gm).then(function(t){var el=$(p[1]);if(el)el.textContent=t.text;if(!wxNow[key]&&t.ok){wxNow[key]=t;compare()}else if(wxNow[key]&&el)el.textContent=wxNow[key].text})})}
 function cmpInit(){
@@ -352,10 +367,10 @@ if(e.key=="ArrowDown"||e.key=="ArrowUp"){e.preventDefault();cur=(cur+(e.key=="Ar
 else if(e.key=="Enter"&&hits.length){e.preventDefault();pick(cur<0?0:cur)}else if(e.key=="Escape")hide()});
 ul.addEventListener("pointerdown",function(e){e.preventDefault()});
 ul.addEventListener("click",function(e){var li=e.target.closest("li");if(li){pick(+li.dataset.i);inp.blur()}})}
-acSetup("p1");acSetup("p2");
+acSetup("p1");acSetup("p2");$("cw").addEventListener("change",compare);
 fetch("https://raw.githubusercontent.com/nflverse/nfldata/master/data/games.csv").then(function(r){return r.ok?r.text():Promise.reject()}).then(function(t){
 var d=csv(t),h=d[0],i=function(k){return h.indexOf(k)},S=Math.max.apply(null,d.slice(1).map(function(a){return +a[i("season")]||0}));
-games=d.slice(1).filter(function(a){return +a[i("season")]===S}).map(function(a){return {week:+a[i("week")],day:a[i("gameday")],home:a[i("home_team")],away:a[i("away_team")],result:a[i("result")]||"",time:a[i("gametime")],roof:a[i("roof")],neutral:a[i("location")]=="Neutral",spread:a[i("spread_line")],total:a[i("total_line")]}});render();compare();weekWeather()}).catch(function(){schedFail=true;compare();$("wxl").innerHTML="<li>The schedule didn’t load. Refresh to try again.</li>"});
+games=d.slice(1).filter(function(a){return +a[i("season")]===S}).map(function(a){return {type:a[i("game_type")],week:+a[i("week")],day:a[i("gameday")],home:a[i("home_team")],away:a[i("away_team")],result:a[i("result")]||"",time:a[i("gametime")],roof:a[i("roof")],neutral:a[i("location")]=="Neutral",spread:a[i("spread_line")],total:a[i("total_line")]}});render();compare();weekWeather()}).catch(function(){schedFail=true;compare();$("wxl").innerHTML="<li>The schedule didn’t load. Refresh to try again.</li>"});
 function loadMap(file,into,done){fetch("data/"+file,{cache:"no-store"}).then(function(r){return r.ok?r.text():Promise.reject()}).then(function(t){
 csv(t).slice(1).forEach(function(a){into[a[0]+"|"+a[1]]=done=="s"?+a[2]:a[2]});if(done=="s")snapsOk=true;else injOk=true;render();compare()}).catch(function(){})}
 fetch("data/status.csv",{cache:"no-store"}).then(function(r){return r.ok?r.text():Promise.reject()}).then(function(t){csv(t).slice(1).forEach(function(a){roster[a[0]]=a[1]});render();compare()}).catch(function(){});
