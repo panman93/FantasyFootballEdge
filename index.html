@@ -113,6 +113,24 @@ tbody tr:hover td{background:var(--acc2)}
 #wx li{border-left:4px solid var(--turf)}
 :focus-visible{outline-color:var(--yl)}
 @media (max-width:640px){header{padding:20px 16px 24px}header h1{font-size:24px;gap:8px}header h1::before{width:38px;height:24px}#cmp h2{font-size:19px}}
+
+#mx h2{font-family:"Oswald","Arial Narrow",Impact,sans-serif;text-transform:uppercase;letter-spacing:.05em;font-size:22px;margin:0 0 4px}
+#mx h3{font-family:"Oswald","Arial Narrow",Impact,sans-serif;text-transform:uppercase;letter-spacing:.12em;font-size:13px;color:var(--yl);background:var(--board);display:inline-block;padding:4px 10px;border-radius:5px;margin:22px 0 8px}
+#mx dl{margin:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(300px,100%),1fr));gap:10px}
+#mx dl>div{border:1px solid var(--line);border-left:4px solid var(--turf);border-radius:8px;padding:10px 12px;background:var(--alt)}
+#mx dt{font-size:15px;margin-bottom:4px}#mx dt b{font-family:"Oswald","Arial Narrow",Impact,sans-serif;font-size:17px;letter-spacing:.03em;color:var(--acc)}
+#mx dd{margin:0 0 6px;font-size:14px}#mx dd.use{color:var(--mut);margin:0}
+/* ---- Pages ---- */
+#nav{position:sticky;top:0;z-index:20;background:var(--board);border-bottom:3px solid var(--yl);box-shadow:0 2px 8px rgba(0,0,0,.25)}
+#nav>div{max-width:1320px;margin:0 auto;display:flex;gap:4px;overflow-x:auto;padding:6px 12px;scrollbar-width:none}
+#nav a{flex:none;color:#d7e0da;text-decoration:none;font-family:"Oswald","Arial Narrow",Impact,sans-serif;text-transform:uppercase;letter-spacing:.06em;font-weight:600;font-size:15px;padding:8px 14px;border-radius:7px}
+#nav a:hover{color:#fff;background:rgba(255,255,255,.08)}
+#nav a.on{background:var(--yl);color:#1a1a1a}
+main>.pg:not(.cur){display:none}
+main>.pg>.card:first-child{margin-top:0}
+.vnone{display:none}#vid[hidden]+.vnone{display:block}
+#about .card:first-child{margin-top:0}
+@media (max-width:640px){#nav>div{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;padding:6px 8px}#nav a{font-size:13px;padding:6px 4px;text-align:center;letter-spacing:.04em}}
 </style>
 </head>
 <body>
@@ -120,7 +138,11 @@ tbody tr:hover td{background:var(--acc2)}
 <h1>Fantasy Football Metrics Lab</h1>
 <p class="sub">Usage, efficiency and consistency metrics, refreshed automatically after each game week. Data from <a href="https://github.com/nflverse/nflverse-data">nflverse</a> (CC BY 4.0).</p>
 </div></header>
+<nav id="nav" aria-label="Pages"><div>
+<a href="#start" data-pg="start">Start/Sit</a><a href="#players" data-pg="players">Players</a><a href="#metrics" data-pg="metrics">Metrics</a><a href="#weather" data-pg="weather">Weather</a><a href="#video" data-pg="video">Video</a><a href="#about" data-pg="about">About</a>
+</div></nav>
 <main>
+<section class="pg" data-pg="start">
 <section class="card" id="cmp">
 <h2>Who should I start?</h2>
 <div class="row"><div class="ac"><input id="p1" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" role="combobox" aria-autocomplete="list" placeholder="Player 1" aria-label="Player 1"><ul class="acl" id="p1l" role="listbox" hidden></ul></div><span class="pill">vs</span><div class="ac"><input id="p2" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" role="combobox" aria-autocomplete="list" placeholder="Player 2" aria-label="Player 2"><ul class="acl" id="p2l" role="listbox" hidden></ul></div></div>
@@ -129,6 +151,8 @@ tbody tr:hover td{background:var(--acc2)}
 <details id="fx"><summary>Show the formula</summary><div id="fxbody"></div></details>
 </section>
 
+</section>
+<section class="pg" data-pg="video">
 <section class="card" id="vid" hidden>
 <details open><summary id="vidh">Friday injury video</summary>
 <video id="vidv" controls playsinline preload="metadata"></video>
@@ -136,13 +160,60 @@ tbody tr:hover td{background:var(--acc2)}
 </details>
 </section>
 
+<p class="card note vnone">This week’s injury video isn’t ready yet. A new one is made every Friday evening.</p>
+</section>
+<section class="pg" data-pg="metrics">
+<section class="card" id="mx">
+<h2>What the metrics mean</h2>
+<p class="note">Every column in the Players table, grouped the way the table groups them. All points use full PPR unless marked half PPR. Benchmarks are rough guides, not rules.</p>
+<h3>Scoring</h3>
+<dl>
+<div><dt><b>Total</b> · Total points</dt><dd>All PPR fantasy points scored in the selected window (season to date, last 3 or last 5 weeks).</dd><dd class="use"><b>How to use it:</b> Rewards both scoring and availability. A great player who missed games can rank lower here than on PPG.</dd></div>
+<div><dt><b>G</b> · Games played</dt><dd>Games with recorded stats in the window.</dd><dd class="use"><b>How to use it:</b> Use it to judge how much to trust the other numbers. A few games can make any average look extreme.</dd></div>
+<div><dt><b>PPG</b> · Points per game</dt><dd>Total PPR points ÷ games played.</dd><dd class="use"><b>How to use it:</b> The main measure of how productive a player is when on the field. This is the table's default sort.</dd></div>
+<div><dt><b>Proj (½ PPR)</b> · Projected points, half PPR</dt><dd>The site's estimate for the player's next game in half-PPR scoring, from the same per-position formula used in Start/Sit. It weighs recent scoring, snap share, workload, betting lines and, for some positions, matchup, weather and injury status.</dd><dd class="use"><b>How to use it:</b> A dash means no projection: on a bye, inactive lately, on IR, or too little data. In testing, the formula picked the higher scorer about 63% of the time.</dd></div>
+<div><dt><b>Proj (full PPR)</b> · Projected points, full PPR</dt><dd>Same estimate in full-PPR scoring (one point per catch).</dd><dd class="use"><b>How to use it:</b> Use whichever matches your league.</dd></div>
+<div><dt><b>L3 PPG</b> · Last 3 games</dt><dd>Points per game over the player's most recent 3 games.</dd><dd class="use"><b>How to use it:</b> Shows current form. Compare with PPG to see if a player is heating up or cooling off.</dd></div>
+<div><dt><b>Trend</b> · Trend</dt><dd>L3 PPG minus PPG for the window. Positive (green) means scoring more lately; negative (red) means less.</dd><dd class="use"><b>How to use it:</b> A big swing can reflect a role change, an injury, or just a few unusual games. Check snaps and targets to tell which.</dd></div>
+</dl>
+<h3>Receiving</h3>
+<dl>
+<div><dt><b>Tgt/G</b> · Targets per game</dt><dd>Passes thrown to the player ÷ games played.</dd><dd class="use"><b>How to use it:</b> Targets drive PPR scoring. About 8 or more per game is a strong wide receiver workload.</dd></div>
+<div><dt><b>Tgt%</b> · Target share</dt><dd>The player's targets ÷ all of the team's targets in those games.</dd><dd class="use"><b>How to use it:</b> Measures how central the player is to the passing game. Roughly 20% is solid, 25% or more is elite.</dd></div>
+<div><dt><b>AY%</b> · Air yards share</dt><dd>The player's air yards ÷ the team's air yards. Air yards are how far the ball travels past the line of scrimmage on throws to the player, caught or not.</dd><dd class="use"><b>How to use it:</b> Shows who gets the deep, valuable targets. A high AY% with low production can mean big games are coming. It can be slightly negative for players who mostly catch passes behind the line.</dd></div>
+<div><dt><b>WOPR</b> · Weighted opportunity rating</dt><dd>1.5 × target share + 0.7 × air yards share.</dd><dd class="use"><b>How to use it:</b> Combines volume and depth into one opportunity score, and is one of the best predictors of future receiving production. Around 0.5 is good, 0.7 or more is elite.</dd></div>
+<div><dt><b>RACR</b> · Receiver air conversion ratio</dt><dd>Receiving yards ÷ air yards.</dd><dd class="use"><b>How to use it:</b> Efficiency: how many yards the player turns each air yard into. Around 1.0 is typical. Higher often means yards after the catch (common for running backs and slot receivers); lower means a deep threat whose targets aren't connecting.</dd></div>
+</dl>
+<h3>Workload</h3>
+<dl>
+<div><dt><b>Car/G</b> · Carries per game</dt><dd>Rushing attempts ÷ games played.</dd><dd class="use"><b>How to use it:</b> The core running back workload. About 15 or more per game is a lead back.</dd></div>
+<div><dt><b>Opp/G</b> · Opportunities per game</dt><dd>Carries + targets per game.</dd><dd class="use"><b>How to use it:</b> Total touches the offense designs for the player, the best single workload number for running backs. Targets are worth more than carries in PPR.</dd></div>
+<div><dt><b>Att/G</b> · Pass attempts per game</dt><dd>Passes thrown ÷ games played.</dd><dd class="use"><b>How to use it:</b> Volume for quarterbacks. More attempts usually means more passing points.</dd></div>
+</dl>
+<h3>Efficiency</h3>
+<dl>
+<div><dt><b>Y/Touch</b> · Yards per touch</dt><dd>(Rushing yards + receiving yards) ÷ (carries + receptions).</dd><dd class="use"><b>How to use it:</b> How much the player does with the ball. Efficiency swings more week to week than workload, so weigh it less than volume.</dd></div>
+<div><dt><b>EPA/G</b> · Expected points added per game</dt><dd>EPA measures how much each play changed the team's expected points on that drive, based on down, distance and field position. This adds up the player's passing, rushing and receiving EPA per game.</dd><dd class="use"><b>How to use it:</b> Captures real football value that box-score yards miss, such as a 3rd-down conversion versus a meaningless gain. Positive is good; quarterbacks have the largest values.</dd></div>
+</dl>
+<h3>Consistency</h3>
+<dl>
+<div><dt><b>Boom%</b> · Boom rate</dt><dd>Share of games with 20 or more PPR points.</dd><dd class="use"><b>How to use it:</b> How often the player wins a week for you. Useful for upside plays.</dd></div>
+<div><dt><b>Bust%</b> · Bust rate</dt><dd>Share of games with fewer than 8 PPR points.</dd><dd class="use"><b>How to use it:</b> How often the player sinks a lineup. Lower is safer.</dd></div>
+<div><dt><b>σ</b> · Standard deviation</dt><dd>How much weekly points vary around the player's average.</dd><dd class="use"><b>How to use it:</b> Lower means steadier and more predictable. Two players with the same PPG can be very different weekly bets.</dd></div>
+<div><dt><b>Form</b> · Weekly points chart</dt><dd>A small line chart of the player's points each game in the window.</dd><dd class="use"><b>How to use it:</b> A quick look at the shape behind the averages: steady, spiky, or trending.</dd></div>
+</dl>
+<p class="note">Data from nflverse (CC BY 4.0). Target and air-yard shares are computed from all players on the team in the same games.</p>
+</section>
+</section>
+<section class="pg" data-pg="weather">
 <section class="card" id="wx">
 <details open><summary id="wxh">Game weather</summary>
 <ul id="wxl"><li>Loading the schedule…</li></ul>
 <p class="note">Forecast at kickoff from <a href="https://open-meteo.com/">Open-Meteo</a> (CC BY 4.0). Kickoff times are Eastern. Uses NOAA’s US models, with near-term forecasts updated hourly; this page rechecks every 15 minutes while open. Forecasts can change, especially several days out.<span id="wxt"></span></p>
 </details>
 </section>
-
+</section>
+<section class="pg" data-pg="players">
 <div>
 <div class="row" id="ctl">
 <span id="posb" class="row" style="gap:6px"></span>
@@ -153,7 +224,10 @@ tbody tr:hover td{background:var(--acc2)}
 </div>
 </div>
 
+<p class="note" style="margin:0 0 8px">Tap a column name to sort. <a href="#metrics">See what each metric means</a>.</p>
 <div class="tw"><table id="t"><thead></thead><tbody></tbody></table></div>
+</section>
+<section class="pg" data-pg="about">
 
 <div class="card" style="margin-top:14px">
 <details><summary>How the metrics work</summary>
@@ -171,6 +245,7 @@ tbody tr:hover td{background:var(--acc2)}
 </details>
 </div>
 
+</section>
 </main>
 
 <script>
@@ -463,6 +538,14 @@ load();init();
 fetch("data/player_stats.csv",{cache:"no-store"}).then(function(r){return r.ok?r.text():Promise.reject()}).then(function(t){
 if(t.length<200)return;rows=[];imp(t);$("msg").textContent="Loaded the latest data automatically ("+rows.length+" player-weeks).";$("imp").open=false}).catch(function(){});
 })();
+</script>
+<script>
+(function(){var P=["start","players","metrics","weather","video","about"];
+function go(){var h=location.hash.slice(1);if(P.indexOf(h)<0)h="start";
+document.querySelectorAll("main>.pg").forEach(function(x){x.classList.toggle("cur",x.dataset.pg==h)});
+document.querySelectorAll("#nav a").forEach(function(a){var on=a.dataset.pg==h;a.classList.toggle("on",on);if(on)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current")});
+var t={start:"Start/Sit",players:"Players",weather:"Weather",video:"Injury Video",about:"About",metrics:"Metrics"}[h];document.title=t+" · FF Edge";}
+addEventListener("hashchange",function(){go();scrollTo(0,0)});go();})();
 </script>
 </body>
 </html>
