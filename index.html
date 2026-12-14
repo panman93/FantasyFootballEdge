@@ -259,6 +259,7 @@ main a{color:var(--acc);font-weight:500}
 <h3>Kickers (K tab)</h3>
 <dl>
 <div><dt><b>Kicker points</b> · ESPN standard scoring</dt><dd>Field goals under 40 yards = 3, 40–49 = 4, 50+ = 5; extra point = 1; each missed field goal or extra point = −1. Used for Total, PPG, L3 PPG and Trend on the K tab.</dd><dd class="use"><b>How to use it:</b> Leagues vary; if yours gives bonus points for 50+ yarders or doesn't penalize misses, long-range kickers gain relative to this table.</dd></div>
+<div><dt><b>Proj</b> · Projected kicker points</dt><dd>The site’s kicker formula for the next game: scoring so far, field goal and extra point volume, accuracy, expected team and opponent points from betting lines, the opponent’s points allowed to kickers, wind and cold.</dd><dd class="use"><b>How to use it:</b> Tested on 2021–2025, it picked the higher-scoring kicker about 56% of the time, versus about 52% for a kicker’s season average. Gaps of 2+ points were right about 66% of the time; smaller gaps are close to a coin flip.</dd></div>
 <div><dt><b>FG/G</b> · Field goals made per game</dt><dd>Field goals made ÷ games played.</dd><dd class="use"><b>How to use it:</b> The biggest driver of kicker scoring. About 2 or more per game is strong.</dd></div>
 <div><dt><b>FGA/G</b> · Field goal attempts per game</dt><dd>Field goal tries ÷ games played.</dd><dd class="use"><b>How to use it:</b> Opportunity: kickers on offenses that stall in scoring range get more tries. This tends to be steadier than accuracy.</dd></div>
 <div><dt><b>FG%</b> · Field goal accuracy</dt><dd>Field goals made ÷ attempted.</dd><dd class="use"><b>How to use it:</b> Around 85% is typical; 90%+ is excellent. Each miss costs a point in ESPN scoring.</dd></div>
@@ -430,7 +431,9 @@ var pts=g.map(function(r){return r.pt}),G=g.length,l3=pts.slice(-3),ppg=sum(g,"p
 out.push({id:f.id,n:n,p:"K",t:f.t,G:G,tot:sum(g,"pt"),ppg:ppg,l3:l3a,tr:l3a-ppg,fgg:sum(g,"fm")/G,fga:fa/G,fgp:fa?sum(g,"fm")/fa:null,f50:sum(g,"f50"),fl:g.reduce(function(m,r){return Math.max(m,r.fl)},0)||null,
 xpg:sum(g,"xm")/G,xpp:xa?sum(g,"xm")/xa:null,boom:pts.filter(function(x){return x>=12}).length/G,bust:pts.filter(function(x){return x<5}).length/G,sd:sd(pts),sp:pts})});
 return out}
-var KCOLS=[["n","Player"],["tot","Total"],["G","G"],["ppg","PPG"],["l3","L3 PPG"],["tr","Trend"],["fgg","FG/G"],["fga","FGA/G"],["fgp","FG%"],["f50","50+"],["fl","Long"],["xpg","XP/G"],["xpp","XP%"],["boom","Boom%"],["bust","Bust%"],["sd","σ"],["sp","Form"]];
+function kProj(d){var S=krows.reduce(function(m,r){return Math.max(m,r.s)},0);d.forEach(function(r){r.kproj=null;if(+$("season").value!==S||!games)return;var o=kinfo(r.n.toLowerCase(),0);
+if(o&&o.m&&!o.m.bye&&!o.sit&&o.G>1&&o.m.cur-o.last<=2)r.kproj=o.score})}
+var KCOLS=[["n","Player"],["tot","Total"],["G","G"],["ppg","PPG"],["kproj","Proj"],["l3","L3 PPG"],["tr","Trend"],["fgg","FG/G"],["fga","FGA/G"],["fgp","FG%"],["f50","50+"],["fl","Long"],["xpg","XP/G"],["xpp","XP%"],["boom","Boom%"],["bust","Bust%"],["sd","σ"],["sp","Form"]];
 var COLS=[["n","Player"],["tot","Total"],["G","G"],["ppg","PPG"],["proj","Proj (½ PPR)"],["projf","Proj (full PPR)"],["l3","L3 PPG"],["tr","Trend"],["tgg","Tgt/G"],["ts","Tgt%"],["as","AY%"],["wopr","WOPR"],["racr","RACR"],
 ["cg","Car/G"],["og","Opp/G"],["ag","Att/G"],["ypt","Y/Touch"],["epa","EPA/G"],["boom","Boom%"],["bust","Bust%"],["sd","σ"],["sp","Form"]];
 function fmt(k,v){if(v==null)return "–";
@@ -453,11 +456,11 @@ projMap[r.n]=o&&o.m&&!o.m.bye&&!o.sit&&!o.deep&&o.G>1&&o.m.cur-o.last<=2?[o.half
 r.proj=projMap[r.n][0];r.projf=projMap[r.n][1]})}
 function render(){
 var K=posF=="K",C=K?KCOLS:COLS;if(!C.some(function(c){return c[0]==sortK})){sortK="ppg";sortD=-1}
-var d=calc();if(!K)addProj(d);d.sort(function(a,b){var x=a[sortK],y=b[sortK];if(sortK=="n")return sortD*x.localeCompare(y);return sortD*((x==null?-1:x)-(y==null?-1:y))});
-var GRP=K?[["",1],["Scoring",5],["Field goals",5],["Extra points",2],["Consistency",4]]:[["",1],["Scoring",7],["Receiving",5],["Workload",3],["Efficiency",2],["Consistency",4]],starts=K?{tot:1,fgg:1,xpg:1,boom:1}:{tot:1,tgg:1,cg:1,ypt:1,boom:1};
+var d=calc();if(!K)addProj(d);else kProj(d);d.sort(function(a,b){var x=a[sortK],y=b[sortK];if(sortK=="n")return sortD*x.localeCompare(y);return sortD*((x==null?-1:x)-(y==null?-1:y))});
+var GRP=K?[["",1],["Scoring",6],["Field goals",5],["Extra points",2],["Consistency",4]]:[["",1],["Scoring",7],["Receiving",5],["Workload",3],["Efficiency",2],["Consistency",4]],starts=K?{tot:1,fgg:1,xpg:1,boom:1}:{tot:1,tgg:1,cg:1,ypt:1,boom:1};
 var TIP={projf:"Projected full PPR points in the next game",tot:"Total PPR points in the selected window",proj:"Projected half PPR points in the next game. A dash means unavailable, on a bye, inactive lately, or too little data.",G:"Games played",ppg:"PPR points per game",l3:"Points per game, last 3 games",tr:"Last 3 games minus window average",tgg:"Targets per game",ts:"Share of team targets",as:"Share of team air yards",wopr:"Weighted opportunity rating",racr:"Receiving yards per air yard",cg:"Carries per game",og:"Carries plus targets per game",ag:"Pass attempts per game",ypt:"Yards per touch",epa:"Expected points added per game",boom:"Games with 20+ points",bust:"Games under 8 points",sd:"Week-to-week variation (lower is steadier)",sp:"Weekly points"};
 if(K){TIP.tot="Total kicker points (ESPN standard) in the selected window";TIP.ppg="Kicker points per game";TIP.boom="Games with 12+ points";TIP.bust="Games under 5 points";}
-TIP.fgg="Field goals made per game";TIP.fga="Field goal attempts per game";TIP.fgp="Field goal accuracy";TIP.f50="Field goals made from 50+ yards";TIP.fl="Longest field goal made";TIP.xpg="Extra points made per game";TIP.xpp="Extra point accuracy";
+TIP.kproj="Projected kicker points (ESPN standard) in the next game. A dash means unavailable, on a bye, already played this week, inactive lately, or too little data.";TIP.fgg="Field goals made per game";TIP.fga="Field goal attempts per game";TIP.fgp="Field goal accuracy";TIP.f50="Field goals made from 50+ yards";TIP.fl="Longest field goal made";TIP.xpg="Extra points made per game";TIP.xpp="Extra point accuracy";
 function cls(k){return (starts[k]?" g":"")+(k==sortK?" sel":"")}
 $("t").tHead.innerHTML='<tr class="grp">'+GRP.map(function(g,i){return '<th colspan="'+g[1]+'"'+(i?' class="g"':"")+'>'+g[0]+"</th>"}).join("")+'</tr><tr class="cols">'+C.map(function(c){return '<th data-k="'+c[0]+'" title="'+(TIP[c[0]]||"")+'" class="'+(starts[c[0]]?"g":"")+(c[0]==sortK?" s":"")+'">'+c[1]+(c[0]==sortK?(sortD>0?" ▲":" ▼"):"")+"</th>"}).join("")+"</tr>";
 $("t").tBodies[0].innerHTML=d.length?d.map(function(r,i){return "<tr"+(r.n===pickName?' class="hit"':"")+">"+C.map(function(c){var k=c[0];
@@ -557,12 +560,59 @@ o.score=Math.max(0,v);o.half=Math.max(0,o.score-.5*x.rec);var hq={QB:[-1.592,1.5
 function showFormula(){
 var T={base:"Base scoring",ppg:"Points per game",l3:"Last-3 average",imp:"Expected team points",att:"Pass attempts",py:"Pass yards ÷ 10",ca:"Carries",ruy:"Rush yards ÷ 10",ca3:"Carries, last 3",wind:"Wind mph",cold:"Degrees below 40°F",snap:"Snap share",snap3:"Snap share, last 3",mu:"Matchup",tg:"Targets",tg3:"Targets, last 3",air:"Air yards ÷ 10",rec:"Catches",recy:"Receiving yards ÷ 10",q:"Questionable or doubtful"};
 $("fxbody").innerHTML=["QB","RB","WR","TE"].map(function(p){var M=MODEL[p];return "<h3>"+p+'</h3><div class="eq">Estimate = '+M.c+Object.keys(M.w).map(function(k){var v=M.w[k];return (v<0?" − ":" + ")+Math.abs(v)+" × ["+T[k]+"]"}).join("")+"</div>"}).join("")+
-'<p class="note"><b>Base scoring</b> = (games × (90% of points per game + 10% of last-3 average) + 3 × average starter at the position) ÷ (games + 3).<br>Workload numbers are per game. Snap share is written as a decimal (80% = 0.8). Expected team points come from the betting spread and total. Matchup = opponent’s points allowed to the position ÷ league average − 1. Questionable or doubtful = 1 if listed, otherwise 0. Wind and cold are 0 indoors.<br>Half PPR = full PPR estimate − 0.5 × catches per game. An estimate below 0 shows as 0. If snap or betting data is missing: base scoring × (1 + 0.1 × matchup). Variables overlap, so a single weight, especially a negative one, does not show that stat’s effect by itself.</p>'}
+'<p class="note"><b>Base scoring</b> = (games × (90% of points per game + 10% of last-3 average) + 3 × average starter at the position) ÷ (games + 3).<br>Workload numbers are per game. Snap share is written as a decimal (80% = 0.8). Expected team points come from the betting spread and total. Matchup = opponent’s points allowed to the position ÷ league average − 1. Questionable or doubtful = 1 if listed, otherwise 0. Wind and cold are 0 indoors.<br>Half PPR = full PPR estimate − 0.5 × catches per game. An estimate below 0 shows as 0. If snap or betting data is missing: base scoring × (1 + 0.1 × matchup). Variables overlap, so a single weight, especially a negative one, does not show that stat’s effect by itself.</p>'+(function(){var KT={base:"Base kicker scoring",l3:"Last-3 average",imp:"Expected team points",oimp:"Expected opponent points",fga:"Field goal attempts",xpa:"Extra point attempts",fgm:"Field goals made",fgp:"Field goal accuracy",mu:"Matchup",wind:"Wind mph",cold:"Degrees below 40°F"};
+return '<h3>K</h3><div class="eq">Estimate = '+KMODEL.c+Object.keys(KMODEL.w).map(function(k){var v=KMODEL.w[k];return (v<0?" − ":" + ")+Math.abs(v)+" × ["+KT[k]+"]"}).join("")+'</div><p class="note">Kicker points use ESPN standard scoring. <b>Base kicker scoring</b> = (games × points per game + 3 × 8) ÷ (games + 3). Attempts and makes are per game. Field goal accuracy = (makes + 4) ÷ (attempts + 5), written as a decimal. Matchup = opponent’s points allowed to kickers ÷ league average − 1. Wind and cold are 0 indoors. Likely range = estimate − 3.8 to estimate + 3.8.</p>'})()}
+var KMODEL={c:3.5273,w:{base:0.3696,l3:0.0075,imp:0.1193,oimp:-0.0761,fga:0.7152,xpa:-0.3426,fgm:-1.5547,fgp:3.248,mu:0.4819,wind:-0.0727,cold:-0.0609},q:[-3.8,3.82]};
+function kallowed(all){var t={};all.forEach(function(r){if(!r.o)return;var x=t[r.o]||(t[r.o]={p:0,n:0});x.p+=r.pt;x.n++});
+var l=Object.keys(t).filter(function(k){return t[k].n>=2}).map(function(k){return {t:k,v:t[k].p/t[k].n}}).sort(function(a,b){return b.v-a.v});
+var A=all.length?all.reduce(function(x,r){return x+r.pt},0)/all.length:8;return {list:l,avg:A}}
+function isK(name){name=name.toLowerCase();return krows.some(function(r){return r.n.toLowerCase()==name})}
+function kinfo(name,pk){
+var S=krows.reduce(function(m,r){return Math.max(m,r.s)},0),all=krows.filter(function(r){return r.s===S&&r.reg!==false});
+var g=all.filter(function(r){return r.n.toLowerCase()==name}).sort(function(a,b){return a.w-b.w});if(!g.length)return null;
+var f=g[g.length-1],G=g.length;function av(k,l){return mean((l||g).map(function(r){return r[k]||0}))}
+var fm=av("fm")*G,fa=av("fa")*G,xa=av("xa")*G;
+var o={n:f.n,p:"K",t:f.t,id:f.id,G:G,ppg:av("pt"),l3:av("pt",g.slice(-3)),last:f.w,m:null,fgg:av("fm"),fgp:fa?fm/fa:null,xpg:av("xm"),xpp:xa?av("xm")*G/xa:null,
+boom:g.filter(function(r){return r.pt>=12}).length/G,bust:g.filter(function(r){return r.pt<5}).length/G};
+var x={base:(G*o.ppg+3*8)/(G+3),l3:o.l3,fga:av("fa"),xpa:av("xa"),fgm:av("fm"),fgp:(fm+4)/(fa+5),mu:0,imp:22.5,oimp:22.5,wind:0,cold:0};
+if(games){o.m=nextGame(f.t,pk);if(o.m&&!o.m.bye){var gm=o.m.g,a=kallowed(all);
+a.list.forEach(function(y,i){if(y.t==o.m.opp){o.allow=y.v;o.rank=i+1;o.of=a.list.length;x.mu=y.v/a.avg-1}});
+if(gm.total!==""&&gm.spread!==""){var sg=gm.home==f.t?1:-1;x.imp=(+gm.total+sg*gm.spread)/2;x.oimp=(+gm.total-sg*gm.spread)/2;o.imp=x.imp}
+var w=wxNow[gm.home+gm.day];if(w){x.wind=w.wind;x.cold=w.cold}}}
+o.status=statusOf(f.id,f.t);o.sit=!!(STAT[o.status]&&STAT[o.status][2]);o.later=false;
+var v=KMODEL.c;Object.keys(KMODEL.w).forEach(function(k){v+=KMODEL.w[k]*x[k]});o.full=o.imp!=null;
+o.score=Math.max(0,v);o.lo=Math.max(0,o.score+KMODEL.q[0]);o.hi=o.score+KMODEL.q[1];o.half=o.score;o.x=x;return o}
+function kcompare(a,b,PK,out){
+var msg,d=a.score-b.score,w=d>0?a:b;
+if(a.sit||b.sit){var say=function(p){return esc(p.n)+" is unavailable ("+STAT[p.status][1]+")."};msg=a.sit&&b.sit?say(a)+" "+say(b):say(a.sit?a:b)+" Start "+esc((a.sit?b:a).n)+"."}
+else if(!games)msg=schedFail?"The schedule didn’t load, so no pick yet. Refresh to try again.":"Loading the schedule…";
+else if(!a.m||!b.m||a.m.bye||b.m.bye||a.m.week!==(a.m.pick||a.m.cur)||b.m.week!==(b.m.pick||b.m.cur)){msg=[a,b].map(function(x){
+if(!x.m)return esc(x.n)+" has no games left.";if(x.m.bye)return esc(x.n)+" has a bye in Week "+x.m.bye+".";
+if(x.m.week!==(x.m.pick||x.m.cur))return esc(x.n)+" already played in Week "+x.m.cur+".";return ""}).join(" ").trim();if(!PK&&a.m&&b.m&&a.m.week!==a.m.cur&&b.m.week!==b.m.cur)msg+=" Pick Week "+(a.m.cur+1)+" above to compare their next games."}
+else msg=(Math.abs(d)<1?"Close call. Slight edge: ":"Start ")+esc(w.n);
+function row(l,x,y,h,lo,rev){var wa="",wb="";if(typeof h=="number"&&typeof lo=="number"&&h!=lo){var bt=rev?h<lo:h>lo;wa=bt?"win":"";wb=bt?"":"win"}return "<tr><td>"+l+'</td><td class="'+wa+'">'+x+'</td><td class="'+wb+'">'+y+"</td></tr>"}
+function mt(x){return x.m&&x.m.pick&&x.m.bye?"Bye in Wk "+x.m.bye:x.m?"Wk "+x.m.week+" "+x.m.at+" "+esc(x.m.opp):"–"}
+function pc(v){return v==null?"–":(v*100).toFixed(0)+"%"}
+function al(x){return x.allow!=null?x.allow.toFixed(1)+" (#"+x.rank+" of "+x.of+")":"–"}
+var ok=!a.sit&&!b.sit;
+out.innerHTML='<div class="verdict">'+msg+'</div><table class="ct"><tr><th></th><th>'+esc(a.n)+" · K "+esc(a.t)+"</th><th>"+esc(b.n)+" · K "+esc(b.t)+"</th></tr>"+
+row("Next game",mt(a),mt(b))+'<tr><td>Weather</td><td id="cwa">–</td><td id="cwb">–</td></tr>'+row("Points per game",a.ppg.toFixed(1),b.ppg.toFixed(1),a.ppg,b.ppg)+row("Last 3 games",a.l3.toFixed(1),b.l3.toFixed(1),a.l3,b.l3)+
+row("Field goals made per game",a.fgg.toFixed(1),b.fgg.toFixed(1),a.fgg,b.fgg)+row("Field goal accuracy",pc(a.fgp),pc(b.fgp),a.fgp,b.fgp)+row("Extra points per game",a.xpg.toFixed(1),b.xpg.toFixed(1),a.xpg,b.xpg)+
+row("12+ point games",pc(a.boom),pc(b.boom),a.boom,b.boom)+row("Under 5 points",pc(a.bust),pc(b.bust),a.bust,b.bust,1)+
+row("Team points expected from betting lines",a.imp!=null?a.imp.toFixed(1):"–",b.imp!=null?b.imp.toFixed(1):"–",a.imp,b.imp)+row("Opponent allows to kickers, per game",al(a),al(b),a.allow,b.allow)+row("Injury status",a.status?STAT[a.status][1]:"Not listed",b.status?STAT[b.status][1]:"Not listed")+row("Games played",a.G,b.G)+
+row("Estimated score",ok?a.score.toFixed(1):"–",ok?b.score.toFixed(1):"–",ok?a.score:null,ok?b.score:null)+row("Likely range",ok?a.lo.toFixed(0)+" to "+a.hi.toFixed(0):"–",ok?b.lo.toFixed(0)+" to "+b.hi.toFixed(0):"–")+
+'</table><p class="note">Kicker points use ESPN standard scoring (FG under 40 = 3, 40–49 = 4, 50+ = 5, extra point = 1, each miss = −1). The kicker formula uses scoring so far, field goal and extra point volume, accuracy, expected team and opponent points from betting lines, the opponent’s points allowed to kickers, wind and cold. Tested on 2021–2025 it picked the higher-scoring kicker about 56% of the time (a kicker’s season average alone: about 52%), and about 66% when estimates differed by 2+ points. Kickers are hard to predict; scores land in the likely range about 6 times in 10.</p>';
+[[a,"cwa"],[b,"cwb"]].forEach(function(p){if(!p[0].m||p[0].m.bye)return;var gm=p[0].m.g,key=gm.home+gm.day;weather(gm).then(function(t){var el=$(p[1]);if(el)el.textContent=t.text;if(!wxNow[key]&&t.ok){wxNow[key]=t;compare()}else if(wxNow[key]&&el)el.textContent=wxNow[key].text})});
+var warn=[];[a,b].forEach(function(p){if(!p.full&&p.m&&!p.m.bye)warn.push(esc(p.n)+": betting lines aren’t posted yet, so league-average team points are used.");if(!p.sit&&p.m&&!p.m.bye&&p.m.cur-p.last>2)warn.push(esc(p.n)+" has not kicked since Week "+p.last+". Check that he is still the team’s kicker.")});
+if(PK&&a.m&&a.m.cur)warn.unshift("Week "+PK+" is "+(PK-a.m.cur)+" week"+(PK-a.m.cur>1?"s":"")+" away. Betting lines and weather can change before then.");
+if(warn.length)out.innerHTML+='<p class="note"><b>'+warn.join("<br>")+"</b></p>"}
 function compare(){
 var S=rows.reduce(function(m,r){return Math.max(m,r.s)},0),all=rows.filter(function(r){return r.s===S});
 var v=[$("p1").value,$("p2").value].map(function(x){return x.trim().toLowerCase()}),out=$("cmpout");
 cmpWeeks();var PK=+$("cw").value||0;
 if(!v[0]||!v[1]){out.innerHTML='<p class="note">Pick two players and a week to compare their matchups.</p>';return}
+var ka=isK(v[0]),kb=isK(v[1]);if(ka||kb){if(!(ka&&kb)){out.innerHTML='<p class="note">Kickers can only be compared with other kickers.</p>';return}
+var x=kinfo(v[0],PK),y=kinfo(v[1],PK);if(x.n==y.n){out.innerHTML='<p class="note">Choose two different players.</p>';return}kcompare(x,y,PK,out);return}
 var a=info(v[0],all,PK),b=info(v[1],all,PK);
 if(!a||!b){out.innerHTML='<p class="note">Choose both names from the dropdown list.</p>';return}
 if(a.n==b.n){out.innerHTML='<p class="note">Choose two different players.</p>';return}
@@ -590,7 +640,7 @@ if(!injOk)warn.push("Injury reports did not load.");if(PK&&a.m&&a.m.cur)warn.uns
 if(warn.length)out.innerHTML+='<p class="note"><b>'+warn.join("<br>")+"</b></p>";
 [[a,"cwa"],[b,"cwb"]].forEach(function(p){if(!p[0].m||p[0].m.bye)return;var gm=p[0].m.g,key=gm.home+gm.day;weather(gm).then(function(t){var el=$(p[1]);if(el)el.textContent=t.text;if(!wxNow[key]&&t.ok){wxNow[key]=t;compare()}else if(wxNow[key]&&el)el.textContent=wxNow[key].text})})}
 function cmpInit(){
-var seen={};rows.forEach(function(r){var o=seen[r.n];if(!o||r.s>=o.s)seen[r.n]={n:r.n,s:r.s,tag:(r.p||"")+" "+(r.t||"")}});
+var seen={};rows.concat(krows).forEach(function(r){var o=seen[r.n];if(!o||r.s>=o.s)seen[r.n]={n:r.n,s:r.s,tag:(r.p||"")+" "+(r.t||"")}});
 NAMES=Object.keys(seen).sort().map(function(n){return seen[n]});compare()}
 var NAMES=[];
 function acSetup(id,o){o=o||{};var list=o.list||function(){return NAMES},onPick=o.pick||compare,onType=o.type||compare;
