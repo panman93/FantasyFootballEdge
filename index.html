@@ -170,6 +170,20 @@ li.off .rkn{background:var(--alt);color:var(--mut)}li.off{opacity:.75}
 .mv .ad b{color:var(--up)}.mv .dr b{color:var(--dn)}.mv .ar{color:var(--mut)}.mv .gn{font-family:"Oswald",Impact,sans-serif;font-size:18px;font-weight:600;color:var(--up);text-align:right}
 .mv small{display:block;color:var(--mut);font-size:12px}.mv .mg{color:var(--mut);font-size:11.5px;font-weight:400;font-family:Inter,system-ui,sans-serif;display:block}
 @media (max-width:640px){.mv li{grid-template-columns:1fr auto}.mv .ar{display:none}.mv .dr{grid-column:1}.mv .gn{grid-row:1/3;grid-column:2}}
+#nw h2{font-family:"Oswald","Arial Narrow",Impact,sans-serif;text-transform:uppercase;letter-spacing:.03em;font-size:22px;margin:0 0 4px}
+#nwf{background:var(--card);border:1px solid var(--line);border-radius:999px;padding:4px;gap:2px;box-shadow:var(--sh);flex-wrap:nowrap;overflow-x:auto;max-width:100%;scrollbar-width:none}#nwf button{flex:none}
+@media (max-width:640px){#nwf button{padding:6px 9px;font-size:13px}#nwq{width:100%}}
+#nwf button{border:0;border-radius:999px;padding:6px 12px;font-family:"Oswald",Impact,sans-serif;letter-spacing:.05em;font-weight:600;color:var(--mut);background:none}
+#nwf button.on{background:var(--board);color:var(--yl)}#nwq{flex:1;min-width:160px}
+#nwnew button{width:100%;margin:4px 0 10px;background:var(--yl);color:#111;border:0;font-weight:700}
+.nwi{border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:0 0 10px;background:var(--card)}
+.nwi.hurt{border-left:4px solid var(--dn)}.nwi.fresh{box-shadow:inset 0 0 0 2px var(--yl)}
+.nwm{font-size:12px;color:var(--mut);display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.nwm .ib{background:var(--dn);color:#fff;border-radius:999px;padding:1px 8px;font-weight:600;font-size:11px}
+.nwi h3{font-size:16px;line-height:1.35;margin:4px 0}.nwi h3 a{color:var(--ink);text-decoration:none}.nwi h3 a:hover{text-decoration:underline}
+.nwi p{margin:0 0 6px;font-size:14px;color:var(--mut)}
+.nwp{display:flex;gap:6px;flex-wrap:wrap}.nwp span{font-size:12px;border:1px solid var(--line);border-radius:999px;padding:2px 8px;background:var(--alt)}
+.nwp span b{font-weight:600}.nwp .mine{border-color:var(--acc);background:var(--acc2)}
 /* ---- Pages ---- */
 #nav{position:sticky;top:0;z-index:20;background:var(--board);border-bottom:3px solid var(--yl);box-shadow:0 2px 8px rgba(0,0,0,.25)}
 #nav>div{max-width:1320px;margin:0 auto;display:flex;gap:4px;overflow-x:auto;padding:6px 12px;scrollbar-width:none}
@@ -180,7 +194,7 @@ main>.pg:not(.cur){display:none}
 main>.pg>.card:first-child{margin-top:0}
 .vnone{display:none}#vid[hidden]+.vnone{display:block}
 #about .card:first-child{margin-top:0}
-@media (max-width:640px){#nav>div{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;padding:6px 8px}#nav a{font-size:13px;padding:6px 4px;text-align:center;letter-spacing:.04em}}
+@media (max-width:640px){#nav>div{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;padding:6px 8px}#nav a{font-size:13px;padding:6px 4px;text-align:center;letter-spacing:.04em}}
 
 /* ---- Modern football theme (overrides above) ---- */
 :root{--bg:#f4f6f5;--card:#fff;--alt:#f7f9f8;--ink:#0f1a14;--mut:#5f6c65;--line:#e4e9e6;--acc:#0f7a45;--acc2:#e7f4ec;--turf:#0f7a45;--turf2:#0b5c34;--yl:#f5c518;--board:#0d1411;--pig:#9a5a2c;--r:16px;--sh:0 1px 2px rgba(16,24,20,.05),0 8px 24px rgba(16,24,20,.06)}
@@ -241,7 +255,7 @@ main a{color:var(--acc);font-weight:500}
 <p class="sub">Usage, efficiency and consistency metrics, refreshed automatically after each game week. Data from <a href="https://github.com/nflverse/nflverse-data">nflverse</a> (CC BY 4.0).</p>
 </div></header>
 <nav id="nav" aria-label="Pages"><div>
-<a href="#start" data-pg="start">Start/Sit</a><a href="#players" data-pg="players">Players</a><a href="#waivers" data-pg="waivers">Waivers</a><a href="#metrics" data-pg="metrics">Metrics</a><a href="#draft" data-pg="draft">Draft</a><a href="#weather" data-pg="weather">Weather</a><a href="#video" data-pg="video">Video</a><a href="#about" data-pg="about">About</a>
+<a href="#start" data-pg="start">Start/Sit</a><a href="#players" data-pg="players">Players</a><a href="#waivers" data-pg="waivers">Waivers</a><a href="#news" data-pg="news">News</a><a href="#metrics" data-pg="metrics">Metrics</a><a href="#draft" data-pg="draft">Draft</a><a href="#weather" data-pg="weather">Weather</a><a href="#video" data-pg="video">Video</a><a href="#about" data-pg="about">About</a>
 </div></nav>
 <main>
 <section class="pg" data-pg="start">
@@ -281,6 +295,16 @@ main a{color:var(--acc);font-weight:500}
 <p class="note" id="slmsg" style="margin:6px 0 0"></p></div>
 <div class="row" style="margin-top:10px"><span id="wvpos" class="row seg"></span></div>
 <div id="wvout" aria-live="polite"></div>
+</section>
+</section>
+<section class="pg" data-pg="news">
+<section class="card" id="nw">
+<h2>Breaking news</h2>
+<p class="note" id="nwinfo">News about the top 150 fantasy players, checked every 15 minutes.</p>
+<div class="row" style="margin:10px 0"><span id="nwf" class="row seg"></span><input id="nwq" type="search" placeholder="Find a player" aria-label="Find a player" autocomplete="off"></div>
+<div id="nwnew" hidden><button type="button" id="nwshow">Show new stories</button></div>
+<div id="nwlist" aria-live="polite"><p class="note">Loading news…</p></div>
+<p class="note" id="nwsrc"></p>
 </section>
 </section>
 <section class="pg" data-pg="metrics">
@@ -794,7 +818,7 @@ var IDS=null;function idOf(n){if(!IDS){IDS={};rows.concat(krows).forEach(functio
 $("slgo").onclick=sConnect;$("slu").addEventListener("keydown",function(e){if(e.key=="Enter")sConnect()});
 $("sll").onchange=function(){sLeague($("sll").value)};
 $("slt").onchange=function(){lsSet("ffe_sl_team",$("slt").value);if(src=="sleeper")run()};
-$("slx").onclick=function(){SL={map:SL.map};src="paste";lsSet("ffe_sl_user",null);lsSet("ffe_sl_league",null);lsSet("ffe_sl_team",null);$("sll").hidden=$("slt").hidden=$("slx").hidden=true;$("slu").value="";smsg("");run()};
+$("slx").onclick=function(){SL={map:SL.map};lsSet("ffe_sl_my",null);src="paste";lsSet("ffe_sl_user",null);lsSet("ffe_sl_league",null);lsSet("ffe_sl_team",null);$("sll").hidden=$("slt").hidden=$("slx").hidden=true;$("slu").value="";smsg("");run()};
 
 function T(s){return String(s).toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/['’`.]/g,"").replace(/[^a-z0-9]+/g," ").trim()}
 function core(n){return T(n).replace(/ (jr|sr|ii|iii|iv|v)$/,"")}
@@ -828,6 +852,7 @@ function one(o,K){var p=K?kinfo(o.toLowerCase(),0):info(o.toLowerCase(),all,0);i
 var P=f.fa.map(function(o){return one(o.n,o.p=="K")}).filter(function(p){return p&&p.G>=1});
 var mine=null;if($("slt").value){mine=[];var known={};index().forEach(function(o){known[o.full+"|"+o.p]=o.n});
 f.my.forEach(function(x){var n=known[core(x[1])+"|"+x[2]];if(n){var p=one(n,x[2]=="K");if(p)mine.push(p)}})}
+try{localStorage.setItem("ffe_sl_my",(mine||[]).map(function(p){return p.n}).join(", "))}catch(e){}
 last={P:P,amb:[],mine:mine,label:"available in "+SL.league.name};paint()}
 function moves(key){var mine=last.mine,P=last.P;
 if(!mine.length)return '<div class="mv"><h3>Suggested moves</h3><p class="note" style="margin:0">None of the names in “Your team” were recognized. Paste your roster as text, with player names.</p></div>';
@@ -921,11 +946,11 @@ if(t.length<200)return;rows=[];imp(t);$("msg").textContent="Loaded the latest da
 })();
 </script>
 <script>
-(function(){var P=["start","players","waivers","metrics","draft","weather","video","about"];
+(function(){var P=["start","players","waivers","news","metrics","draft","weather","video","about"];
 function go(){var h=location.hash.slice(1);if(P.indexOf(h)<0)h="start";
 document.querySelectorAll("main>.pg").forEach(function(x){x.classList.toggle("cur",x.dataset.pg==h)});
 document.querySelectorAll("#nav a").forEach(function(a){var on=a.dataset.pg==h;a.classList.toggle("on",on);if(on)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current")});
-var t={start:"Start/Sit",players:"Players",weather:"Weather",video:"Injury Video",about:"About",metrics:"Metrics",draft:"2027 Draft",waivers:"Waivers"}[h];document.title=t+" · FF Edge";}
+var t={start:"Start/Sit",players:"Players",weather:"Weather",video:"Injury Video",about:"About",metrics:"Metrics",draft:"2027 Draft",waivers:"Waivers",news:"Breaking News"}[h];document.title=t+" · FF Edge";}
 addEventListener("hashchange",function(){go();scrollTo(0,0)});go();})();
 </script>
 <script>
@@ -979,6 +1004,40 @@ $("drpos").onclick=function(e){var p=e.target.getAttribute("data-p");if(!p)retur
 $("drt").tHead.onclick=function(e){var k=e.target.closest("th")&&e.target.closest("th").getAttribute("data-k");if(!k)return;sd=sk==k?-sd:(k=="fr"||k=="cons"||k=="kp"||k=="name"?1:-1);sk=k;render()};
 function load(u){return fetch(u,{cache:"no-store"}).then(function(r){return r.ok?r.json():Promise.reject()})}
 load("data/draft_2027.json").catch(function(){return load("data/draft_2027_board.json")}).then(function(j){D=j;render()}).catch(function(){$("drt").tBodies[0].innerHTML='<tr><td class="miss">The prospect list did not load. Refresh to try again.</td></tr>'});
+})();
+</script>
+<script>
+(function(){
+var URL="https://raw.githubusercontent.com/panman93/FantasyFootballEdge/news/news.json",D=null,pend=null,flt="ALL",seenIds={},first=true;
+function $(i){return document.getElementById(i)}
+function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+function T(s){return " "+String(s||"").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/['’`.]/g,"").replace(/[^a-z0-9]+/g," ").trim()+" "}
+function ago(t){var m=Math.round((Date.now()-Date.parse(t))/60000);if(m<1)return "just now";if(m<60)return m+" min ago";var h=Math.round(m/60);if(h<24)return h+" hr ago";var d=Math.round(h/24);return d+" day"+(d>1?"s":"")+" ago"}
+function mine(){var t="";try{t=(localStorage.getItem("ffe_my_team")||"")+" "+(localStorage.getItem("ffe_sl_my")||"")}catch(e){}return T(t)}
+function render(){if(!D)return;var q=T($("nwq").value).trim(),my=mine(),hasMy=my.trim().length>0;
+var F=["ALL","INJ"].concat(hasMy?["MY"]:[]).concat(["QB","RB","WR","TE"]);if(flt=="MY"&&!hasMy)flt="ALL";
+$("nwf").innerHTML=F.map(function(k){return '<button data-f="'+k+'"'+(k==flt?' class="on"':"")+">"+({ALL:"All",INJ:"Injuries",MY:"My team"}[k]||k)+"</button>"}).join("");
+var L=D.items.filter(function(i){if(flt=="INJ"&&!i.inj)return false;if(flt=="MY"&&!i.players.some(function(p){return my.indexOf(T(p.n).replace(/ (jr|sr|ii|iii|iv|v) $/," "))>-1}))return false;
+if(["QB","RB","WR","TE"].indexOf(flt)>-1&&!i.players.some(function(p){return p.p==flt}))return false;
+if(q&&!i.players.some(function(p){return T(p.n).indexOf(" "+q)>-1})&&T(i.title).indexOf(" "+q)<0)return false;return true});
+$("nwlist").innerHTML=L.length?L.slice(0,150).map(function(i){var fresh=!first&&!seenIds[i.id];return '<article class="nwi'+(i.inj?" hurt":"")+(fresh?" fresh":"")+'"><div class="nwm">'+(i.inj?'<span class="ib">Injury</span>':"")+"<span>"+esc(ago(i.time))+"</span><span>· "+esc(i.src)+"</span></div>"+
+'<h3><a href="'+esc(i.link)+'" target="_blank" rel="noopener">'+esc(i.title)+"</a></h3>"+(i.summary&&i.summary!=i.title?"<p>"+esc(i.summary)+"</p>":"")+
+'<div class="nwp">'+i.players.map(function(p){var m=hasMy&&my.indexOf(T(p.n).replace(/ (jr|sr|ii|iii|iv|v) $/," "))>-1;return '<span class="'+(m?"mine":"")+'"><b>'+esc(p.n)+"</b> "+p.p+" "+esc(p.t)+" · #"+p.rank+"</span>"}).join("")+"</div></article>"}).join(""):
+'<p class="note">No stories match. News covers the last 4 days.</p>';
+D.items.forEach(function(i){seenIds[i.id]=1});first=false;
+var ok=D.sources.filter(function(s){return s.ok}).map(function(s){return s.src}).filter(function(x,i,a){return a.indexOf(x)==i}),bad=D.sources.filter(function(s){return !s.ok}).map(function(s){return s.src});
+$("nwinfo").textContent="News about the top "+D.players+" fantasy players (by PPR points this season), checked every 15 minutes. Last checked "+ago(D.updated)+". "+D.items.length+" stories from the last 4 days.";
+$("nwsrc").innerHTML="Sources: "+esc(ok.join(", "))+(bad.length?" (unavailable at last check: "+esc(bad.join(", "))+")":"")+". Headlines and short summaries link to the original articles. Players are matched by name, so a story about a different player with the same name can occasionally appear."}
+function load(){return fetch(URL+"?t="+Math.floor(Date.now()/60000),{cache:"no-store"}).then(function(r){if(!r.ok)throw r.status;return r.json()})}
+function refresh(){load().then(function(j){if(!D){D=j;render();return}if(j.updated==D.updated)return;
+var n=j.items.filter(function(i){return !seenIds[i.id]}).length;if(!n){D=j;render();return}pend=j;$("nwnew").hidden=false;$("nwshow").textContent="Show "+n+" new stor"+(n>1?"ies":"y")}).catch(function(){
+if(!D)$("nwlist").innerHTML='<p class="note">News isn’t available yet. It appears after the first 15-minute check runs; try again shortly.</p>'})}
+$("nwshow").onclick=function(){if(pend){D=pend;pend=null}$("nwnew").hidden=true;render();scrollTo({top:$("nw").offsetTop-70,behavior:"smooth"})};
+$("nwf").onclick=function(e){var f=e.target.getAttribute("data-f");if(!f)return;flt=f;render()};
+$("nwq").addEventListener("input",render);
+refresh();setInterval(function(){if(!document.hidden)refresh()},5*60000);
+document.addEventListener("visibilitychange",function(){if(!document.hidden)refresh()});
+setInterval(function(){if(D&&!document.hidden&&location.hash=="#news")render()},60000);
 })();
 </script>
 </body>

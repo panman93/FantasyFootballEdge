@@ -1,0 +1,39 @@
+name: Breaking news (every 15 minutes)
+
+on:
+  schedule:
+    - cron: "*/15 * * * *"
+  workflow_dispatch: {}
+
+permissions:
+  contents: write
+
+concurrency:
+  group: breaking-news
+  cancel-in-progress: false
+
+jobs:
+  news:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Previous news
+        run: |
+          git fetch --depth 1 origin news 2>/dev/null && git show origin/news:news.json > /tmp/prev.json || echo '{"items":[]}' > /tmp/prev.json
+
+      - name: Read news feeds
+        run: python3 scripts/news.py /tmp/news.json /tmp/prev.json
+
+      # The news file lives alone on the "news" branch, replaced each time, so these
+      # frequent updates don't grow the main branch's history or rebuild the site.
+      - name: Publish to the news branch
+        run: |
+          mkdir /tmp/pub && cd /tmp/pub
+          git init -q -b news
+          cp /tmp/news.json news.json
+          git add news.json
+          git -c user.name="github-actions" -c user.email="actions@github.com" commit -qm "News update"
+          git remote add origin "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git"
+          git push -q -f origin news
