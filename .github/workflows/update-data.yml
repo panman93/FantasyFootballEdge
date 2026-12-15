@@ -4,10 +4,10 @@ on:
   schedule:
     # Daily full update, 3 AM Pacific
     - cron: "0 11 * * *"
-    # Injury and roster status refresh from nflverse: hourly, 6 AM-6 PM Pacific,
+    # Injury and roster status refresh from nflverse: every 15 min, 6 AM-6 PM Pacific,
     # every day during the season (Sep-Feb). UTC, set for standard time.
-    - cron: "17 14-23 * 1,2,9-12 *"
-    - cron: "17 0-2 * 1,2,9-12 *"
+    - cron: "2,17,32,47 14-23 * 1,2,9-12 *"
+    - cron: "2,17,32,47 0-2 * 1,2,9-12 *"
   workflow_dispatch: {}
 
 permissions:
