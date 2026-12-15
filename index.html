@@ -150,8 +150,8 @@ li.off .rkn{background:var(--alt);color:var(--mut)}li.off{opacity:.75}
 .cmpd{margin-top:12px}.cmpd>summary{cursor:pointer;font-weight:600}.ctw{overflow-x:auto;margin-top:6px}.ctw .ct{min-width:100%}
 @media (max-width:640px){.rk2{grid-template-columns:1fr}#cmpin{grid-template-columns:1fr}}
 #wv h2{font-family:"Oswald","Arial Narrow",Impact,sans-serif;text-transform:uppercase;letter-spacing:.03em;font-size:22px;margin:0 0 4px}
-#wvin{width:100%;font:inherit;font-size:14px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);resize:vertical}
-#wvin:focus{border-color:var(--acc);box-shadow:0 0 0 3px var(--acc2);outline:none}
+#wvin,#wvmy{width:100%;font:inherit;font-size:14px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);resize:vertical}
+#wvin:focus,#wvmy:focus{border-color:var(--acc);box-shadow:0 0 0 3px var(--acc2);outline:none}
 #wvpos{background:var(--card);border:1px solid var(--line);border-radius:999px;padding:4px;gap:2px;box-shadow:var(--sh)}
 #wvpos button{border:0;border-radius:999px;padding:6px 14px;font-family:"Oswald",Impact,sans-serif;letter-spacing:.06em;font-weight:600;color:var(--mut);background:none}
 #wvpos button.on{background:var(--board);color:var(--yl)}
@@ -161,6 +161,15 @@ li.off .rkn{background:var(--alt);color:var(--mut)}li.off{opacity:.75}
 #wv .sl{border:1px solid var(--line);border-left:4px solid var(--acc);border-radius:12px;padding:12px 14px;background:var(--alt);margin:10px 0 16px}
 #wv .sl h3,#wv .wvh{font-family:"Oswald","Arial Narrow",Impact,sans-serif;text-transform:uppercase;letter-spacing:.06em;font-size:15px;margin:0 0 4px}
 #slu{min-width:220px;flex:1}#slmsg.err{color:var(--dn)}#wvt .up{color:var(--up);font-weight:600}#wvt .dnv{color:var(--mut)}
+.wv2{display:grid;grid-template-columns:1fr 1fr;gap:12px}.wv2 .lbl{display:block;font-weight:600;font-size:14px;margin:0 0 4px}
+@media (max-width:640px){.wv2{grid-template-columns:1fr}}
+.mv{border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin:12px 0;background:var(--card);box-shadow:var(--sh)}
+.mv h3{font-family:"Oswald","Arial Narrow",Impact,sans-serif;text-transform:uppercase;letter-spacing:.06em;font-size:15px;margin:0 0 8px}
+.mv ol{margin:0;padding:0;list-style:none;display:grid;gap:8px}
+.mv li{display:grid;grid-template-columns:1fr auto 1fr auto;gap:8px;align-items:center;padding:8px 10px;border-radius:10px;background:var(--alt)}
+.mv .ad b{color:var(--up)}.mv .dr b{color:var(--dn)}.mv .ar{color:var(--mut)}.mv .gn{font-family:"Oswald",Impact,sans-serif;font-size:18px;font-weight:600;color:var(--up);text-align:right}
+.mv small{display:block;color:var(--mut);font-size:12px}.mv .mg{color:var(--mut);font-size:11.5px;font-weight:400;font-family:Inter,system-ui,sans-serif;display:block}
+@media (max-width:640px){.mv li{grid-template-columns:1fr auto}.mv .ar{display:none}.mv .dr{grid-column:1}.mv .gn{grid-row:1/3;grid-column:2}}
 /* ---- Pages ---- */
 #nav{position:sticky;top:0;z-index:20;background:var(--board);border-bottom:3px solid var(--yl);box-shadow:0 2px 8px rgba(0,0,0,.25)}
 #nav>div{max-width:1320px;margin:0 auto;display:flex;gap:4px;overflow-x:auto;padding:6px 12px;scrollbar-width:none}
@@ -266,7 +275,8 @@ main a{color:var(--acc);font-weight:500}
 <p class="note" id="slmsg" style="margin:6px 0 0"></p></div>
 <h3 class="wvh">Or paste a list from any app</h3>
 <p class="note">In ESPN, Yahoo or any other app, open the list of available players, select it, copy it and paste it below. The page finds the NFL players in the text and ranks who to pick up. What you paste stays on your device; it isn’t sent anywhere.</p>
-<textarea id="wvin" rows="6" placeholder="Paste your league’s available players here…" aria-label="Waiver wire text"></textarea>
+<div class="wv2"><div><label for="wvin" class="lbl">Available players (waiver wire)</label><textarea id="wvin" rows="6" placeholder="Paste your league’s available players here…" aria-label="Waiver wire text"></textarea></div>
+<div><label for="wvmy" class="lbl">Your team <span class="note" style="font-weight:400">(optional, for add/drop suggestions)</span></label><textarea id="wvmy" rows="6" placeholder="Paste your current roster here…" aria-label="Your team"></textarea></div></div>
 <div class="row" style="margin-top:8px"><button type="button" class="p" id="wvgo">Find pickups</button><button type="button" id="wvclr">Clear</button>
 <select id="wvsc" aria-label="Scoring"><option value="score">Full PPR</option><option value="half">Half PPR</option></select></div>
 <div class="row" style="margin-top:10px"><span id="wvpos" class="row seg"></span></div>
@@ -808,7 +818,10 @@ if(!rows.length){out.innerHTML='<p class="note">Player data is still loading…<
 if(!games){out.innerHTML='<p class="note">'+(schedFail?"The schedule didn’t load. Refresh to try again.":"Loading the schedule…")+"</p>";return}
 var f=find(txt),S=rows.reduce(function(m,r){return Math.max(m,r.s)},0),all=rows.filter(function(r){return r.s===S});
 var P=f.list.map(function(o){var p=o.p=="K"?kinfo(o.n.toLowerCase(),0):info(o.n.toLowerCase(),all,0);if(p&&o.p=="K"){p.half=p.score;p.hlo=p.lo;p.hhi=p.hi}return p}).filter(Boolean);
-last={P:P,amb:f.amb,mine:null,label:"in your list"};paint()}
+var mt=$("wvmy").value,mine=null;try{localStorage.setItem("ffe_my_team",mt)}catch(e){}
+if(mt.trim()){var fm=find(mt),own={};mine=fm.list.map(function(o){own[o.n]=1;return o.p=="K"?kinfo(o.n.toLowerCase(),0):info(o.n.toLowerCase(),all,0)}).filter(Boolean);
+mine.forEach(function(p){if(p.p=="K"){p.half=p.score;p.hlo=p.lo;p.hhi=p.hi}});P=P.filter(function(p){return !own[p.n]})}
+last={P:P,amb:f.amb.concat(mt.trim()?[]:[]),mine:mine,label:"in your list"};paint()}
 function runSleeper(){var out=$("wvout");if(!rows.length||!games){out.innerHTML='<p class="note">Loading player data…</p>';return}
 var S=sSeason(),all=rows.filter(function(r){return r.s===S}),f=sFree();
 function one(o,K){var p=K?kinfo(o.toLowerCase(),0):info(o.toLowerCase(),all,0);if(p&&K){p.half=p.score;p.hlo=p.lo;p.hhi=p.hi}return p}
@@ -816,6 +829,21 @@ var P=f.fa.map(function(o){return one(o.n,o.p=="K")}).filter(function(p){return 
 var mine=null;if($("slt").value){mine=[];var known={};index().forEach(function(o){known[o.full+"|"+o.p]=o.n});
 f.my.forEach(function(x){var n=known[core(x[1])+"|"+x[2]];if(n){var p=one(n,x[2]=="K");if(p)mine.push(p)}})}
 last={P:P,amb:[],mine:mine,label:"available in "+SL.league.name};paint()}
+function moves(key){var mine=last.mine,P=last.P;
+if(!mine.length)return '<div class="mv"><h3>Suggested moves</h3><p class="note" style="margin:0">None of the names in “Your team” were recognized. Paste your roster as text, with player names.</p></div>';
+var M=[];["QB","RB","WR","TE","K"].forEach(function(ps){
+var fa=P.filter(function(p){return p.p==ps&&!why(p)}).sort(function(a,b){return b[key]-a[key]});
+var my=mine.filter(function(p){return p.p==ps&&!why(p)}).sort(function(a,b){return a[key]-b[key]});
+var usedF={};my.forEach(function(d){var best=null;fa.forEach(function(a){if(usedF[a.n])return;var g=a[key]-d[key];
+// skip swaps where the pickup has clearly worse season production (avoid dropping a proven player for one matchup)
+if(g<1||(a.ppg!=null&&d.ppg!=null&&a.ppg<d.ppg-1))return;if(!best||g>best.g)best={a:a,d:d,g:g}});if(best){usedF[best.a.n]=1;M.push(best)}})});
+M.sort(function(x,y){return y.g-x.g});M=M.slice(0,6);
+var out=mine.filter(function(p){return why(p)});
+var h='<div class="mv"><h3>Suggested moves</h3>';
+if(!M.length)h+='<p class="note" style="margin:0">No available player beats someone on your team by at least 1 projected point next week, so no move is needed.</p>';
+else h+="<ol>"+M.map(function(m){return '<li><span class="ad">Add <b>'+esc(m.a.n)+"</b><small>"+m.a.p+" "+esc(m.a.t)+" · proj "+m.a[key].toFixed(1)+" · PPG "+m.a.ppg.toFixed(1)+"</small></span><span class=\"ar\">→</span>"+'<span class="dr">Drop <b>'+esc(m.d.n)+"</b><small>"+m.d.p+" "+esc(m.d.t)+" · proj "+m.d[key].toFixed(1)+" · PPG "+m.d.ppg.toFixed(1)+"</small></span>"+'<span class="gn">+'+m.g.toFixed(1)+(m.g<1.5?'<span class="mg">close call</span>':'<span class="mg">next week</span>')+"</span></li>"}).join("")+"</ol>";
+h+='<p class="note" style="margin:8px 0 0">Each move swaps players at the same position: the pickup must project at least 1 point higher next week and have a season PPG no more than 1 point below the player dropped, so proven players aren’t dropped for one good matchup. Also check recent role (Last 3, Touches/G, Snap %) before you drop anyone. Moves under 1.5 points are close calls.'+(out.length?" Not considered for dropping (injured, out or on a bye): "+out.map(function(p){return esc(p.n)}).join(", ")+".":"")+"</p></div>";
+return h}
 function paint(){var out=$("wvout");if(!last)return;var P=last.P,key=$("wvsc").value,K=key=="half"?["hlo","hhi"]:["lo","hi"];
 if(!P.length){out.innerHTML='<p class="note">No NFL players were found in that text. Copy the list itself (the player names), not a screenshot. Names can be full (Jahmyr Gibbs) or short (J. Gibbs).</p>'+(last.amb.length?'<p class="note">Couldn’t tell which player: '+esc(last.amb.join(", "))+". Include the team next to the name.</p>":"");return}
 var V=P.filter(function(p){return pos=="ALL"?p.p!="K":p.p==pos});
@@ -827,6 +855,7 @@ P.forEach(function(p){var w=worst[p.p];p.up=!why(p)&&w&&last.mine?p[key]-w[key]:
 var top=live.filter(function(p){return p.p!="K"}).sort(function(a,b){return last.mine?((b.up==null?-99:b.up)-(a.up==null?-99:a.up)):b[key]-a[key]})[0];
 var wk=live[0]&&live[0].m?live[0].m.week:null;
 var html='<div class="verdict">'+(top?"Top pickup: "+esc(top.n)+" ("+top.p+", "+top[key].toFixed(1)+" projected"+(last.mine&&top.upOf?", +"+top.up.toFixed(1)+" over "+esc(top.upOf):"")+")":"No available player has a game next week.")+"</div>";
+if(last.mine)html+=moves(key);
 html+='<div class="bp">'+["QB","RB","WR","TE","K"].filter(function(x){return best[x]}).map(function(x){return "<span>Best "+x+": <b>"+esc(best[x].n)+"</b> "+best[x][key].toFixed(1)+"</span>"}).join("")+"</div>";
 var C=[["rk","#"],["n","Player"],["g","Next game"],["proj","Proj"]].concat(last.mine?[["up","Upgrade"]]:[]).concat([["ppg","PPG"],["l3","Last 3"],["opp","Touches/G"],["snap","Snap %"]]);
 html+='<p class="note" style="margin:4px 0 8px">'+(last.mine===undefined||src!="sleeper"?"Found ":"")+P.length+" player"+(P.length==1?"":"s")+" "+esc(last.label)+(src=="sleeper"&&!last.mine?" · choose your team above to see upgrades":"")+(wk?" · projections for Week "+wk:"")+" · "+($("wvsc").value=="half"?"half PPR":"full PPR")+" (kickers: ESPN standard). Tap a column to sort.</p>";
@@ -842,8 +871,9 @@ $("wvt").tHead.onclick=function(e){var th=e.target.closest("th"),c=th&&th.getAtt
 $("wvpos").innerHTML=["ALL","QB","RB","WR","TE","K"].map(function(p){return '<button data-p="'+p+'"'+(p=="ALL"?' class="on" title="QB, RB, WR and TE"':"")+">"+(p=="ALL"?"All (no K)":p)+"</button>"}).join("");
 $("wvpos").onclick=function(e){var p=e.target.getAttribute("data-p");if(!p)return;pos=p;[].forEach.call($("wvpos").children,function(b){b.className=b.getAttribute("data-p")==p?"on":""});paint()};
 var tm;$("wvin").addEventListener("input",function(){src="paste";clearTimeout(tm);tm=setTimeout(run,400)});
-$("wvgo").onclick=function(){src="paste";run()};$("wvclr").onclick=function(){$("wvin").value="";run();$("wvin").focus()};$("wvsc").onchange=function(){sk=null;sd=-1;paint()};
-try{var sv=localStorage.getItem(KEY2);if(sv)$("wvin").value=sv}catch(e){}
+$("wvgo").onclick=function(){src="paste";run()};$("wvclr").onclick=function(){$("wvin").value="";$("wvmy").value="";run();$("wvin").focus()};$("wvsc").onchange=function(){sk=null;sd=-1;paint()};
+try{var sv=localStorage.getItem(KEY2);if(sv)$("wvin").value=sv;var st=localStorage.getItem("ffe_my_team");if(st)$("wvmy").value=st}catch(e){}
+$("wvmy").addEventListener("input",function(){if(src=="sleeper"&&SL.rosters)return;clearTimeout(tm);tm=setTimeout(run,400)});
 window.wvRun=run;
 var tries=0,iv=setInterval(function(){if((rows.length&&games)||++tries>60){clearInterval(iv);var u=ld("ffe_sl_user");if(u){$("slu").value=u;sConnect()}else if($("wvin").value.trim())run()}},500);
 })();
