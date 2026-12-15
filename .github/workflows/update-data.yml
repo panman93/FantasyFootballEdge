@@ -4,10 +4,10 @@ on:
   schedule:
     # Daily full update, 3 AM Pacific
     - cron: "0 11 * * *"
-    # Injury-only checks before kickoffs (UTC, set for standard time)
-    - cron: "40 16 * * 0,6"      # weekend early games, 8:40 AM Pacific
-    - cron: "0 20 * * 0,6"       # weekend afternoon games, noon Pacific
-    - cron: "0 0 * * 0,1,2,5"    # night games, 4 PM Pacific
+    # Injury and roster status refresh from nflverse: hourly, 6 AM-6 PM Pacific,
+    # every day during the season (Sep-Feb). UTC, set for standard time.
+    - cron: "17 14-23 * 1,2,9-12 *"
+    - cron: "17 0-2 * 1,2,9-12 *"
   workflow_dispatch: {}
 
 permissions:
@@ -55,7 +55,6 @@ jobs:
           wc -l data/player_stats.csv
 
       - name: Download snap counts and injury reports
-        if: github.event_name == 'workflow_dispatch' || github.event.schedule == '0 11 * * *'
         run: |
           python3 - <<'PY'
           import csv, io, datetime, urllib.request
