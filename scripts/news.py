@@ -18,7 +18,6 @@ UA = {"User-Agent": "FantasyFootballEdge news reader (personal site; links to so
 
 FEEDS = [  # (source name, url, kind)
     ("ESPN", "https://site.api.espn.com/apis/site/v2/sports/football/nfl/news?limit=100", "espn"),
-    ("ESPN", "https://www.espn.com/espn/rss/nfl/news", "rss"),
     ("Yahoo Sports", "https://sports.yahoo.com/nfl/rss", "rss"),
     ("CBS Sports", "https://www.cbssports.com/rss/headlines/nfl/", "rss"),
     ("ProFootballTalk", "https://www.nbcsports.com/profootballtalk.rss", "rss"),
