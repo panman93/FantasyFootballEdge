@@ -184,6 +184,7 @@ li.off .rkn{background:var(--alt);color:var(--mut)}li.off{opacity:.75}
 .nwi p{margin:0 0 6px;font-size:14px;color:var(--mut)}
 .nwp{display:flex;gap:6px;flex-wrap:wrap}.nwp span{font-size:12px;border:1px solid var(--line);border-radius:999px;padding:2px 8px;background:var(--alt)}
 .nwp span b{font-weight:600}.nwp .mine{border-color:var(--acc);background:var(--acc2)}
+@media (max-width:640px){#nav>div{grid-template-columns:repeat(3,1fr)!important}#nav a{white-space:normal;line-height:1.1;display:flex;align-items:center;justify-content:center;min-width:0}}
 /* ---- Pages ---- */
 #nav{position:sticky;top:0;z-index:20;background:var(--board);border-bottom:3px solid var(--yl);box-shadow:0 2px 8px rgba(0,0,0,.25)}
 #nav>div{max-width:1320px;margin:0 auto;display:flex;gap:4px;overflow-x:auto;padding:6px 12px;scrollbar-width:none}
@@ -255,7 +256,7 @@ main a{color:var(--acc);font-weight:500}
 <p class="sub">Usage, efficiency and consistency metrics, refreshed automatically after each game week. Data from <a href="https://github.com/nflverse/nflverse-data">nflverse</a> (CC BY 4.0).</p>
 </div></header>
 <nav id="nav" aria-label="Pages"><div>
-<a href="#start" data-pg="start">Start/Sit</a><a href="#players" data-pg="players">Players</a><a href="#waivers" data-pg="waivers">Waivers</a><a href="#news" data-pg="news">News</a><a href="#metrics" data-pg="metrics">Metrics</a><a href="#draft" data-pg="draft">Draft</a><a href="#weather" data-pg="weather">Weather</a><a href="#video" data-pg="video">Video</a><a href="#about" data-pg="about">About</a>
+<a href="#start" data-pg="start">Start/Sit</a><a href="#players" data-pg="players">Players</a><a href="#waivers" data-pg="waivers">Waivers</a><a href="#news" data-pg="news">Breaking News</a><a href="#metrics" data-pg="metrics">Metrics</a><a href="#draft" data-pg="draft">Draft</a><a href="#weather" data-pg="weather">Weather</a><a href="#video" data-pg="video">Video</a><a href="#about" data-pg="about">About</a>
 </div></nav>
 <main>
 <section class="pg" data-pg="start">
