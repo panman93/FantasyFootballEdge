@@ -184,6 +184,21 @@ li.off .rkn{background:var(--alt);color:var(--mut)}li.off{opacity:.75}
 .nwi p{margin:0 0 6px;font-size:14px;color:var(--mut)}
 .nwp{display:flex;gap:6px;flex-wrap:wrap}.nwp span{font-size:12px;border:1px solid var(--line);border-radius:999px;padding:2px 8px;background:var(--alt)}
 .nwp span b{font-weight:600}.nwp .mine{border-color:var(--acc);background:var(--acc2)}
+#bh h2{font-family:"Oswald","Arial Narrow",Impact,sans-serif;text-transform:uppercase;letter-spacing:.03em;font-size:22px;margin:0 0 4px}
+#bhpos{background:var(--card);border:1px solid var(--line);border-radius:999px;padding:4px;gap:2px;box-shadow:var(--sh)}
+#bhpos button{border:0;border-radius:999px;padding:6px 16px;font-family:"Oswald",Impact,sans-serif;letter-spacing:.06em;font-weight:600;color:var(--mut);background:none}
+#bhpos button.on{background:var(--board);color:var(--yl)}
+.bhw{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(300px,100%),1fr));gap:6px 18px;margin:6px 0 12px}
+.bhw label{display:grid;grid-template-columns:1fr 120px 42px;align-items:center;gap:8px;font-size:13.5px;padding:4px 0;border-bottom:1px solid var(--line)}
+.bhw label.on span:first-child{font-weight:600}#bh .bhw input[type=range]{width:100%;-webkit-appearance:none;appearance:none;height:6px;min-height:0;padding:0;border:0;box-shadow:none;border-radius:999px;margin:0;background:linear-gradient(90deg,var(--line) calc(50% - 1px),var(--mut) calc(50% - 1px),var(--mut) calc(50% + 1px),var(--line) calc(50% + 1px))}
+.bhw input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;border-radius:50%;background:var(--board);border:2px solid var(--yl);cursor:pointer}
+.bhw input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;background:var(--board);border:2px solid var(--yl);cursor:pointer}
+.bhw label.on input[type=range]::-webkit-slider-thumb{background:var(--acc);border-color:var(--acc)}.bhw label.on input[type=range]::-moz-range-thumb{background:var(--acc);border-color:var(--acc)}.bhw output{text-align:right;font-variant-numeric:tabular-nums;font-weight:600}
+.bhw output.neg{color:var(--dn)}.bhw output.pos{color:var(--up)}
+.bhs{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:8px 0}.bhs div{border:1px solid var(--line);border-radius:12px;padding:10px 14px;text-align:center;background:var(--alt)}
+.bhs b{display:block;font-family:"Oswald",Impact,sans-serif;font-size:30px;line-height:1.1}.bhs small{color:var(--mut)}
+#bhres table{width:100%;font-size:13px;margin-top:6px}#bhres td,#bhres th{padding:4px 8px;text-align:right}#bhres td:first-child,#bhres th:first-child{text-align:left}
+#bhres .w{color:var(--up);font-weight:600}#bhres .l{color:var(--dn)}.bheq{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12.5px;background:var(--alt);border-radius:8px;padding:8px 10px;overflow-x:auto}
 /* ---- Pages ---- */
 #nav{position:sticky;top:0;z-index:20;background:var(--board);border-bottom:3px solid var(--yl);box-shadow:0 2px 8px rgba(0,0,0,.25)}
 #nav>div{max-width:1320px;margin:0 auto;display:flex;gap:4px;overflow-x:auto;padding:6px 12px;scrollbar-width:none}
@@ -361,6 +376,13 @@ main a{color:var(--acc);font-weight:500}
 <div><dt><b>Boom% / Bust% (K)</b> · Kicker boom and bust rates</dt><dd>On the K tab, boom = 12+ points and bust = under 5 points, since kickers score less than other positions.</dd><dd class="use"><b>How to use it:</b> Kickers are among the hardest positions to predict, so lean on FGA/G and team scoring more than one big week.</dd></div>
 </dl>
 <p class="note">Data from nflverse (CC BY 4.0). Target and air-yard shares are computed from all players on the team in the same games.</p>
+</section>
+<section class="card" id="bh">
+<h2>Think you can beat the house?</h2>
+<p class="note">Build your own start/sit formula from the advanced metrics and see if it beats the site’s formula (“the house”). Give each metric a weight: positive means more of it is better, negative means less is better, 0 leaves it out. Your formula is tested on every week of the 2021–2026 seasons: for each pair of players at the same position in the same week, did it pick the one who scored more? The house is tested the same way, on the same games, without having seen the season it’s tested on.</p>
+<div class="row" style="margin:10px 0"><span id="bhpos" class="row seg"></span><button type="button" id="bhppg">Start from PPG only</button><button type="button" id="bhclr">Reset to 0</button></div>
+<div id="bhw" class="bhw"></div>
+<div id="bhres" aria-live="polite"><p class="note">Loading past seasons…</p></div>
 </section>
 </section>
 <section class="pg" data-pg="draft">
@@ -1038,6 +1060,40 @@ $("nwq").addEventListener("input",render);
 refresh();setInterval(function(){if(!document.hidden)refresh()},5*60000);
 document.addEventListener("visibilitychange",function(){if(!document.hidden)refresh()});
 setInterval(function(){if(D&&!document.hidden&&location.hash=="#news")render()},60000);
+})();
+</script>
+<script>
+(function(){
+var D=null,pos="RB",W={},Z={},G={},timer;
+var LBL={ppg:"Points per game",l3:"Last 3 games, PPG",tr:"Trend (last 3 minus PPG)",tot:"Total points so far",tgg:"Targets per game",ts:"Target share",as:"Air yards share",wopr:"WOPR",racr:"RACR",cg:"Carries per game",opp:"Touches per game (carries + targets)",att:"Pass attempts per game",ypt:"Yards per touch",epa:"EPA per game",boom:"Boom % (20+ point games)",bust:"Bust % (under 8 points)",sd:"σ, week-to-week swings",snap:"Snap share",imp:"Team points from betting lines",mu:"Matchup (opponent allows to position)"};
+var SHOW={QB:["ppg","l3","tr","tot","att","cg","ypt","epa","boom","bust","sd","snap","imp","mu"],RB:["ppg","l3","tr","tot","cg","opp","tgg","ts","ypt","epa","boom","bust","sd","snap","imp","mu"],WR:["ppg","l3","tr","tot","tgg","ts","as","wopr","racr","ypt","epa","boom","bust","sd","snap","imp","mu"]};SHOW.TE=SHOW.WR;
+function $(i){return document.getElementById(i)}
+function save(){try{localStorage.setItem("ffe_bh",JSON.stringify(W))}catch(e){}}
+try{W=JSON.parse(localStorage.getItem("ffe_bh")||"{}")||{}}catch(e){W={}}
+["QB","RB","WR","TE"].forEach(function(p){if(!W[p]){W[p]={ppg:1}}});
+function prep(){D.metrics.forEach(function(m,i){});["QB","RB","WR","TE"].forEach(function(p){var R=D.pos[p],n=R.length,z={};
+D.metrics.forEach(function(m,i){var k=4+i,s=0,q=0;R.forEach(function(r){s+=r[k]});var mu=s/n;R.forEach(function(r){q+=(r[k]-mu)*(r[k]-mu)});z[m]=[mu,Math.sqrt(q/n)||1]});Z[p]=z;
+var g={};R.forEach(function(r){var key=r[0]+"-"+r[1];(g[key]||(g[key]=[])).push(r)});G[p]=g})}
+function score(p,fn){var c={},t={};Object.keys(G[p]).forEach(function(key){var L=G[p][key],y=L[0][0],sc=L.map(fn);c[y]=c[y]||0;t[y]=t[y]||0;
+for(var i=0;i<L.length;i++)for(var j=i+1;j<L.length;j++){var a=L[i][2],b=L[j][2];if(a===b)continue;var d=sc[i]-sc[j];t[y]++;if(d===0)c[y]+=.5;else if((d>0)===(a>b))c[y]++}});
+var C=0,T=0;Object.keys(t).forEach(function(y){C+=c[y];T+=t[y]});return {all:C/T,by:Object.keys(t).sort().map(function(y){return [y,c[y]/t[y],t[y]]}),pairs:T}}
+function sliders(){var w=W[pos];$("bhw").innerHTML=SHOW[pos].map(function(m){var v=w[m]||0;return '<label class="'+(v?"on":"")+'"><span>'+LBL[m]+'</span><input type="range" min="-3" max="3" step="0.5" value="'+v+'" data-m="'+m+'" aria-label="Weight for '+LBL[m]+'"><output class="'+(v>0?"pos":v<0?"neg":"")+'">'+(v>0?"+":"")+v+"</output></label>"}).join("")}
+function run(){if(!D)return;var w=W[pos],keys=Object.keys(w).filter(function(m){return w[m]&&SHOW[pos].indexOf(m)>-1}),z=Z[pos],ix={};D.metrics.forEach(function(m,i){ix[m]=4+i});
+if(!keys.length){$("bhres").innerHTML='<p class="note">Give at least one metric a weight to build your formula.</p>';return}
+var you=score(pos,function(r){var s=0;keys.forEach(function(m){s+=w[m]*(r[ix[m]]-z[m][0])/z[m][1]});return s}),house=score(pos,function(r){return r[3]});
+var d=(you.all-house.all)*100,verdict=d>=0.3?"You beat the house! 🏆":d>-0.3?"Dead heat with the house.":"The house wins this time.";
+var wins=you.by.filter(function(x,i){return x[1]>house.by[i][1]}).length;
+var eq="Score = "+keys.map(function(m,i){var v=w[m];return (i?(v<0?" − ":" + "):(v<0?"−":""))+Math.abs(v)+" × ["+LBL[m]+"]"}).join("");
+$("bhres").innerHTML='<div class="verdict">'+verdict+'</div><div class="bhs"><div><small>Your formula</small><b>'+(you.all*100).toFixed(1)+'%</b><small>picked the higher scorer</small></div><div><small>The house</small><b>'+(house.all*100).toFixed(1)+'%</b><small>picked the higher scorer</small></div></div>'+
+'<p class="note">'+pos+": "+you.pairs.toLocaleString()+" player matchups. You "+(d>=0?"lead":"trail")+" by "+Math.abs(d).toFixed(1)+" points and win "+wins+" of "+you.by.length+" seasons. A gap under about 0.5 points is within normal chance.</p>"+
+'<table><tr><th>Season</th><th>You</th><th>House</th></tr>'+you.by.map(function(x,i){var h=house.by[i][1];return "<tr><td>"+x[0]+(x[0]==2026?" (so far)":"")+'</td><td class="'+(x[1]>h?"w":x[1]<h?"l":"")+'">'+(x[1]*100).toFixed(1)+"%</td><td>"+(h*100).toFixed(1)+"%</td></tr>"}).join("")+"</table>"+
+'<p class="note" style="margin-top:8px">Your formula: <span class="bheq">'+eq+'</span></p><p class="note">Each metric is measured from the games before that week only, and scaled so weights are comparable (1 = one typical spread above average). Tweaking weights over and over until you win can fit past luck rather than skill: a formula that wins most seasons, including 2026, is more convincing than one that wins overall by a hair. Your weights are saved on this device.</p>'}
+function draw(){$("bhpos").innerHTML=["QB","RB","WR","TE"].map(function(p){return '<button data-p="'+p+'"'+(p==pos?' class="on"':"")+">"+p+"</button>"}).join("");sliders();run()}
+$("bhpos").onclick=function(e){var p=e.target.getAttribute("data-p");if(!p)return;pos=p;draw()};
+$("bhw").addEventListener("input",function(e){var m=e.target.getAttribute("data-m");if(!m)return;var v=+e.target.value;W[pos][m]=v;var o=e.target.nextElementSibling;o.textContent=(v>0?"+":"")+v;o.className=v>0?"pos":v<0?"neg":"";e.target.parentNode.className=v?"on":"";save();clearTimeout(timer);timer=setTimeout(run,250)});
+$("bhppg").onclick=function(){W[pos]={ppg:1};save();draw()};$("bhclr").onclick=function(){W[pos]={};save();draw()};
+var started=false;function start(){if(started)return;started=true;fetch("data/beat_house.json").then(function(r){return r.json()}).then(function(j){D=j;prep();draw()}).catch(function(){$("bhres").innerHTML='<p class="note">Past seasons didn’t load. Refresh to try again.</p>'})}
+function check(){if(location.hash=="#metrics")start()}addEventListener("hashchange",check);check();
 })();
 </script>
 </body>
