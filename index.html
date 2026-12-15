@@ -231,9 +231,9 @@ main a{color:var(--acc);font-weight:500}
 <p class="note">Every column in the Players table, grouped the way the table groups them. All points use full PPR unless marked half PPR. Benchmarks are rough guides, not rules.</p>
 <h3>Scoring</h3>
 <dl>
-<div><dt><b>Total</b> · Total points</dt><dd>All PPR fantasy points scored in the selected window (season to date, last 3 or last 5 weeks).</dd><dd class="use"><b>How to use it:</b> Rewards both scoring and availability. A great player who missed games can rank lower here than on PPG.</dd></div>
+<div><dt><b>Total</b> · Total points</dt><dd>All PPR fantasy points scored in the selected window (season to date, last 3 or last 5 weeks).</dd><dd class="use"><b>How to use it:</b> Rewards both scoring and availability. A great player who missed games can rank lower here than on PPG. This is the table’s default sort.</dd></div>
 <div><dt><b>G</b> · Games played</dt><dd>Games with recorded stats in the window.</dd><dd class="use"><b>How to use it:</b> Use it to judge how much to trust the other numbers. A few games can make any average look extreme.</dd></div>
-<div><dt><b>PPG</b> · Points per game</dt><dd>Total PPR points ÷ games played.</dd><dd class="use"><b>How to use it:</b> The main measure of how productive a player is when on the field. This is the table's default sort.</dd></div>
+<div><dt><b>PPG</b> · Points per game</dt><dd>Total PPR points ÷ games played.</dd><dd class="use"><b>How to use it:</b> The main measure of how productive a player is when on the field.</dd></div>
 <div><dt><b>Proj (½ PPR)</b> · Projected points, half PPR</dt><dd>The site's estimate for the player's next game in half-PPR scoring, from the same per-position formula used in Start/Sit. It weighs recent scoring, snap share, workload, betting lines and, for some positions, matchup, weather and injury status.</dd><dd class="use"><b>How to use it:</b> A dash means no projection: on a bye, inactive lately, on IR, or too little data. In testing, the formula picked the higher scorer about 63% of the time.</dd></div>
 <div><dt><b>Proj (full PPR)</b> · Projected points, full PPR</dt><dd>Same estimate in full-PPR scoring (one point per catch).</dd><dd class="use"><b>How to use it:</b> Use whichever matches your league.</dd></div>
 <div><dt><b>L3 PPG</b> · Last 3 games</dt><dd>Points per game over the player's most recent 3 games.</dd><dd class="use"><b>How to use it:</b> Shows current form. Compare with PPG to see if a player is heating up or cooling off.</dd></div>
@@ -368,7 +368,7 @@ main a{color:var(--acc);font-weight:500}
 
 <script>
 (function(){
-var KEY="ffml_rows_v1",rows=[],sortK="ppg",sortD=-1,posF="ALL";
+var KEY="ffml_rows_v1",rows=[],sortK="tot",sortD=-1,posF="ALL";
 var AL={name:["player_display_name","player_name","name"],pos:["position","pos"],team:["recent_team","team"],opp:["opponent_team"],id:["player_id"],pyd:["passing_yards"],st:["season_type"],season:["season"],week:["week"],
 tgt:["targets"],rec:["receptions"],recy:["receiving_yards"],air:["receiving_air_yards"],car:["carries"],rushy:["rushing_yards"],att:["attempts"],
 ppr:["fantasy_points_ppr","ppr"],pe:["passing_epa"],re:["rushing_epa"],ce:["receiving_epa"],
@@ -481,7 +481,7 @@ if(!(r.n in projMap)){all=all||rows.filter(function(x){return x.s===S});var o=in
 projMap[r.n]=o&&o.m&&!o.m.bye&&!o.sit&&!o.deep&&o.G>1&&o.m.cur-o.last<=2?[o.half,o.score]:[null,null]}
 r.proj=projMap[r.n][0];r.projf=projMap[r.n][1]})}
 function render(){
-var K=posF=="K",C=K?KCOLS:COLS;if(!C.some(function(c){return c[0]==sortK})){sortK="ppg";sortD=-1}
+var K=posF=="K",C=K?KCOLS:COLS;if(!C.some(function(c){return c[0]==sortK})){sortK="tot";sortD=-1}
 var d=calc();if(!K)addProj(d);else kProj(d);d.sort(function(a,b){var x=a[sortK],y=b[sortK];if(sortK=="n")return sortD*x.localeCompare(y);return sortD*((x==null?-1:x)-(y==null?-1:y))});
 var GRP=K?[["",1],["Scoring",6],["Field goals",5],["Extra points",2],["Consistency",4]]:[["",1],["Scoring",7],["Receiving",5],["Workload",3],["Efficiency",2],["Consistency",4]],starts=K?{tot:1,fgg:1,xpg:1,boom:1}:{tot:1,tgg:1,cg:1,ypt:1,boom:1};
 var TIP={projf:"Projected full PPR points in the next game",tot:"Total PPR points in the selected window",proj:"Projected half PPR points in the next game. A dash means unavailable, on a bye, inactive lately, or too little data.",G:"Games played",ppg:"PPR points per game",l3:"Points per game, last 3 games",tr:"Last 3 games minus window average",tgg:"Targets per game",ts:"Share of team targets",as:"Share of team air yards",wopr:"Weighted opportunity rating",racr:"Receiving yards per air yard",cg:"Carries per game",og:"Carries plus targets per game",ag:"Pass attempts per game",ypt:"Yards per touch",epa:"Expected points added per game",boom:"Games with 20+ points",bust:"Games under 8 points",sd:"Week-to-week variation (lower is steadier)",sp:"One bar per game, oldest to newest. Green = boom game, red = bust game, gray = in between; dashed line = average. All players share the same scale. Hover or tap a chart for each week’s score."};
