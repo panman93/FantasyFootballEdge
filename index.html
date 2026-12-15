@@ -268,17 +268,17 @@ main a{color:var(--acc);font-weight:500}
 <section class="pg" data-pg="waivers">
 <section class="card" id="wv">
 <h2>Waiver wire pickups</h2>
-<div class="sl"><h3>Sleeper league</h3>
-<p class="note" id="slintro">Connect your Sleeper league to see every player who isn’t on a roster in your league, ranked, and how each compares with your own team. Enter your Sleeper username (or a league ID). Sleeper shares league data publicly; nothing is posted to your league.</p>
-<div class="row"><input id="slu" placeholder="Sleeper username or league ID" aria-label="Sleeper username or league ID" autocomplete="off" autocapitalize="off" spellcheck="false"><button type="button" class="p" id="slgo">Connect</button>
-<select id="sll" aria-label="League" hidden></select><select id="slt" aria-label="Your team" hidden></select><button type="button" id="slx" hidden>Disconnect</button></div>
-<p class="note" id="slmsg" style="margin:6px 0 0"></p></div>
-<h3 class="wvh">Or paste a list from any app</h3>
+<h3 class="wvh">Paste lists from any app</h3>
 <p class="note">In ESPN, Yahoo or any other app, open the list of available players, select it, copy it and paste it below. The page finds the NFL players in the text and ranks who to pick up. What you paste stays on your device; it isn’t sent anywhere.</p>
 <div class="wv2"><div><label for="wvin" class="lbl">Available players (waiver wire)</label><textarea id="wvin" rows="6" placeholder="Paste your league’s available players here…" aria-label="Waiver wire text"></textarea></div>
 <div><label for="wvmy" class="lbl">Your team <span class="note" style="font-weight:400">(optional, for add/drop suggestions)</span></label><textarea id="wvmy" rows="6" placeholder="Paste your current roster here…" aria-label="Your team"></textarea></div></div>
 <div class="row" style="margin-top:8px"><button type="button" class="p" id="wvgo">Find pickups</button><button type="button" id="wvclr">Clear</button>
 <select id="wvsc" aria-label="Scoring"><option value="score">Full PPR</option><option value="half">Half PPR</option></select></div>
+<div class="sl" style="margin-top:16px"><h3>Or connect a Sleeper league</h3>
+<p class="note" id="slintro">Connect your Sleeper league to see every player who isn’t on a roster in your league, ranked, and how each compares with your own team. Enter your Sleeper username (or a league ID). Sleeper shares league data publicly; nothing is posted to your league.</p>
+<div class="row"><input id="slu" placeholder="Sleeper username or league ID" aria-label="Sleeper username or league ID" autocomplete="off" autocapitalize="off" spellcheck="false"><button type="button" class="p" id="slgo">Connect</button>
+<select id="sll" aria-label="League" hidden></select><select id="slt" aria-label="Your team" hidden></select><button type="button" id="slx" hidden>Disconnect</button></div>
+<p class="note" id="slmsg" style="margin:6px 0 0"></p></div>
 <div class="row" style="margin-top:10px"><span id="wvpos" class="row seg"></span></div>
 <div id="wvout" aria-live="polite"></div>
 </section>
