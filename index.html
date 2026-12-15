@@ -131,6 +131,24 @@ tbody tr:hover td{background:var(--acc2)}
 #drt th[data-k]{cursor:pointer}#drt tr.cols th{top:0}#drt th[data-k=name]{text-align:left}#drt td.nmc{text-align:left}#drt .sch{color:var(--mut);font-size:12px;display:block}
 #drt td.miss{color:var(--mut);text-align:left;white-space:normal;font-size:12.5px}
 @media (max-width:640px){#drt{font-size:12px}#drt th,#drt td{padding:5px 6px}}
+#cmpin{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:8px}
+#cmpin .pi{position:relative}#cmpin .pi input{width:100%;padding-right:34px}
+#cmpin .px{position:absolute;right:4px;top:50%;transform:translateY(-50%);width:28px;height:28px;min-height:0;padding:0;border:0;background:none;color:var(--mut);font-size:18px;line-height:1;border-radius:50%}
+#cmpin .px:hover{background:var(--acc2);color:var(--ink)}#cmpin.two .px{display:none}
+#cmpadd{border:1px dashed var(--acc);color:var(--acc);background:var(--card);font-weight:600;padding:8px 14px}#cmpadd:disabled{opacity:.45}
+.rkh{font-family:"Oswald","Arial Narrow",Impact,sans-serif;text-transform:uppercase;letter-spacing:.08em;font-size:13px;color:var(--mut);margin:14px 0 6px}
+ol.rank{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+ol.rank li{display:grid;grid-template-columns:34px 1fr auto;align-items:center;gap:4px 10px;padding:8px 12px;border:1px solid var(--line);border-radius:12px;background:var(--card)}
+ol.rank li:first-child:not(.off){border-color:var(--acc);box-shadow:inset 4px 0 0 var(--yl)}
+.rkn{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:var(--board);color:var(--yl);font-family:"Oswald",Impact,sans-serif;font-weight:700}
+li.off .rkn{background:var(--alt);color:var(--mut)}li.off{opacity:.75}
+.rkp{min-width:0}.rkt{display:block;color:var(--mut);font-size:12.5px}
+.rks{font-family:"Oswald",Impact,sans-serif;font-size:22px;font-weight:600;text-align:right;line-height:1.1}.rks small{display:block;font-family:Inter,system-ui,sans-serif;font-size:11.5px;font-weight:400;color:var(--mut)}
+.rkw{color:var(--dn);font-size:13px;text-align:right}
+.rkc{grid-column:2/4;font-size:11.5px;color:var(--mut)}.rkc::before{content:"≈ ";color:var(--yl)}
+.rk2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.cmpd{margin-top:12px}.cmpd>summary{cursor:pointer;font-weight:600}.ctw{overflow-x:auto;margin-top:6px}.ctw .ct{min-width:100%}
+@media (max-width:640px){.rk2{grid-template-columns:1fr}#cmpin{grid-template-columns:1fr}}
 /* ---- Pages ---- */
 #nav{position:sticky;top:0;z-index:20;background:var(--board);border-bottom:3px solid var(--yl);box-shadow:0 2px 8px rgba(0,0,0,.25)}
 #nav>div{max-width:1320px;margin:0 auto;display:flex;gap:4px;overflow-x:auto;padding:6px 12px;scrollbar-width:none}
@@ -208,7 +226,8 @@ main a{color:var(--acc);font-weight:500}
 <section class="pg" data-pg="start">
 <section class="card" id="cmp">
 <h2>Who should I start?</h2>
-<div class="row"><div class="ac"><input id="p1" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" role="combobox" aria-autocomplete="list" placeholder="Player 1" aria-label="Player 1"><ul class="acl" id="p1l" role="listbox" hidden></ul></div><span class="pill">vs</span><div class="ac"><input id="p2" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" role="combobox" aria-autocomplete="list" placeholder="Player 2" aria-label="Player 2"><ul class="acl" id="p2l" role="listbox" hidden></ul></div></div>
+<div id="cmpin"></div>
+<div class="row" style="margin-top:8px"><button type="button" id="cmpadd">+ Add player</button><span class="note" id="cmpcount" style="margin:0"></span></div>
 <div class="row" style="margin-top:10px"><label for="cw" class="note" style="margin:0">Week</label><select id="cw" aria-label="Week to compare"><option value="0">This week</option></select></div>
 <div id="cmpout" aria-live="polite"></div>
 <details id="fx"><summary>Show the formula</summary><div id="fxbody"></div></details>
@@ -612,63 +631,72 @@ var w=wxNow[gm.home+gm.day];if(w){x.wind=w.wind;x.cold=w.cold}}}
 o.status=statusOf(f.id,f.t);o.sit=!!(STAT[o.status]&&STAT[o.status][2]);o.later=false;
 var v=KMODEL.c;Object.keys(KMODEL.w).forEach(function(k){v+=KMODEL.w[k]*x[k]});o.full=o.imp!=null;
 o.score=Math.max(0,v);o.lo=Math.max(0,o.score+KMODEL.q[0]);o.hi=o.score+KMODEL.q[1];o.half=o.score;o.x=x;return o}
-function kcompare(a,b,PK,out){
-var msg,d=a.score-b.score,w=d>0?a:b;
-if(a.sit||b.sit){var say=function(p){return esc(p.n)+" is unavailable ("+STAT[p.status][1]+")."};msg=a.sit&&b.sit?say(a)+" "+say(b):say(a.sit?a:b)+" Start "+esc((a.sit?b:a).n)+"."}
-else if(!games)msg=schedFail?"The schedule didn’t load, so no pick yet. Refresh to try again.":"Loading the schedule…";
-else if(!a.m||!b.m||a.m.bye||b.m.bye||a.m.week!==(a.m.pick||a.m.cur)||b.m.week!==(b.m.pick||b.m.cur)){msg=[a,b].map(function(x){
-if(!x.m)return esc(x.n)+" has no games left.";if(x.m.bye)return esc(x.n)+" has a bye in Week "+x.m.bye+".";
-if(x.m.week!==(x.m.pick||x.m.cur))return esc(x.n)+" already played in Week "+x.m.cur+".";return ""}).join(" ").trim();if(!PK&&a.m&&b.m&&a.m.week!==a.m.cur&&b.m.week!==b.m.cur)msg+=" Pick Week "+(a.m.cur+1)+" above to compare their next games."}
-else msg=(Math.abs(d)<1?"Close call. Slight edge: ":"Start ")+esc(w.n);
-function row(l,x,y,h,lo,rev){var wa="",wb="";if(typeof h=="number"&&typeof lo=="number"&&h!=lo){var bt=rev?h<lo:h>lo;wa=bt?"win":"";wb=bt?"":"win"}return "<tr><td>"+l+'</td><td class="'+wa+'">'+x+'</td><td class="'+wb+'">'+y+"</td></tr>"}
-function mt(x){return x.m&&x.m.pick&&x.m.bye?"Bye in Wk "+x.m.bye:x.m?"Wk "+x.m.week+" "+x.m.at+" "+esc(x.m.opp):"–"}
-function pc(v){return v==null?"–":(v*100).toFixed(0)+"%"}
-function al(x){return x.allow!=null?x.allow.toFixed(1)+" (#"+x.rank+" of "+x.of+")":"–"}
-var ok=!a.sit&&!b.sit;
-out.innerHTML='<div class="verdict">'+msg+'</div><table class="ct"><tr><th></th><th>'+esc(a.n)+" · K "+esc(a.t)+"</th><th>"+esc(b.n)+" · K "+esc(b.t)+"</th></tr>"+
-row("Next game",mt(a),mt(b))+'<tr><td>Weather</td><td id="cwa">–</td><td id="cwb">–</td></tr>'+row("Points per game",a.ppg.toFixed(1),b.ppg.toFixed(1),a.ppg,b.ppg)+row("Last 3 games",a.l3.toFixed(1),b.l3.toFixed(1),a.l3,b.l3)+
-row("Field goals made per game",a.fgg.toFixed(1),b.fgg.toFixed(1),a.fgg,b.fgg)+row("Field goal accuracy",pc(a.fgp),pc(b.fgp),a.fgp,b.fgp)+row("Extra points per game",a.xpg.toFixed(1),b.xpg.toFixed(1),a.xpg,b.xpg)+
-row("12+ point games",pc(a.boom),pc(b.boom),a.boom,b.boom)+row("Under 5 points",pc(a.bust),pc(b.bust),a.bust,b.bust,1)+
-row("Team points expected from betting lines",a.imp!=null?a.imp.toFixed(1):"–",b.imp!=null?b.imp.toFixed(1):"–",a.imp,b.imp)+row("Opponent allows to kickers, per game",al(a),al(b),a.allow,b.allow)+row("Injury status",a.status?STAT[a.status][1]:"Not listed",b.status?STAT[b.status][1]:"Not listed")+row("Games played",a.G,b.G)+
-row("Estimated score",ok?a.score.toFixed(1):"–",ok?b.score.toFixed(1):"–",ok?a.score:null,ok?b.score:null)+row("Likely range",ok?a.lo.toFixed(0)+" to "+a.hi.toFixed(0):"–",ok?b.lo.toFixed(0)+" to "+b.hi.toFixed(0):"–")+
-'</table><p class="note">Kicker points use ESPN standard scoring (FG under 40 = 3, 40–49 = 4, 50+ = 5, extra point = 1, each miss = −1). The kicker formula uses scoring so far, field goal and extra point volume, accuracy, expected team and opponent points from betting lines, the opponent’s points allowed to kickers, wind and cold. Tested on 2021–2025 it picked the higher-scoring kicker about 56% of the time (a kicker’s season average alone: about 52%), and about 66% when estimates differed by 2+ points. Kickers are hard to predict; scores land in the likely range about 6 times in 10.</p>';
-[[a,"cwa"],[b,"cwb"]].forEach(function(p){if(!p[0].m||p[0].m.bye)return;var gm=p[0].m.g,key=gm.home+gm.day;weather(gm).then(function(t){var el=$(p[1]);if(el)el.textContent=t.text;if(!wxNow[key]&&t.ok){wxNow[key]=t;compare()}else if(wxNow[key]&&el)el.textContent=wxNow[key].text})});
-var warn=[];[a,b].forEach(function(p){if(!p.full&&p.m&&!p.m.bye)warn.push(esc(p.n)+": betting lines aren’t posted yet, so league-average team points are used.");if(!p.sit&&p.m&&!p.m.bye&&p.m.cur-p.last>2)warn.push(esc(p.n)+" has not kicked since Week "+p.last+". Check that he is still the team’s kicker.")});
-if(PK&&a.m&&a.m.cur)warn.unshift("Week "+PK+" is "+(PK-a.m.cur)+" week"+(PK-a.m.cur>1?"s":"")+" away. Betting lines and weather can change before then.");
-if(warn.length)out.innerHTML+='<p class="note"><b>'+warn.join("<br>")+"</b></p>"}
+function cmpIds(){return [].map.call(document.querySelectorAll("#cmpin input"),function(x){return x.id})}
+var cmpSeq=0;
+function cmpAdd(val,quiet){var ids=cmpIds();if(ids.length>=8)return;cmpSeq++;var id="p"+cmpSeq,n=ids.length+1,d=document.createElement("div");d.className="ac pi";
+d.innerHTML='<input id="'+id+'" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" role="combobox" aria-autocomplete="list" placeholder="Player '+n+'" aria-label="Player '+n+'"><button type="button" class="px" aria-label="Remove player" title="Remove">×</button><ul class="acl" id="'+id+'l" role="listbox" hidden></ul>';
+$("cmpin").appendChild(d);if(val)$(id).value=val;acSetup(id);
+d.querySelector(".px").onclick=function(){if(cmpIds().length<=2){$(id).value="";compare();return}d.remove();cmpLabels();compare()};
+cmpLabels();if(!quiet){$(id).focus();compare()}}
+function cmpLabels(){var ids=cmpIds();ids.forEach(function(id,i){$(id).placeholder="Player "+(i+1);$(id).setAttribute("aria-label","Player "+(i+1))});
+$("cmpadd").disabled=ids.length>=8;$("cmpcount").textContent=ids.length>=8?"Up to 8 players.":"";$("cmpin").classList.toggle("two",ids.length<=2)}
 function compare(){
 var S=rows.reduce(function(m,r){return Math.max(m,r.s)},0),all=rows.filter(function(r){return r.s===S});
-var v=[$("p1").value,$("p2").value].map(function(x){return x.trim().toLowerCase()}),out=$("cmpout");
+var v=cmpIds().map(function(id){return $(id).value.trim().toLowerCase()}).filter(Boolean),out=$("cmpout");
 cmpWeeks();var PK=+$("cw").value||0;
-if(!v[0]||!v[1]){out.innerHTML='<p class="note">Pick two players and a week to compare their matchups.</p>';return}
-var ka=isK(v[0]),kb=isK(v[1]);if(ka||kb){if(!(ka&&kb)){out.innerHTML='<p class="note">Kickers can only be compared with other kickers.</p>';return}
-var x=kinfo(v[0],PK),y=kinfo(v[1],PK);if(x.n==y.n){out.innerHTML='<p class="note">Choose two different players.</p>';return}kcompare(x,y,PK,out);return}
-var a=info(v[0],all,PK),b=info(v[1],all,PK);
-if(!a||!b){out.innerHTML='<p class="note">Choose both names from the dropdown list.</p>';return}
-if(a.n==b.n){out.innerHTML='<p class="note">Choose two different players.</p>';return}
-var msg,d=a.score-b.score,w=d>0?a:b,outA=a.sit,outB=b.sit;
-if(outA||outB){var say=function(p){return esc(p.n)+" is unavailable ("+STAT[p.status][1]+")."};msg=outA&&outB?say(a)+" "+say(b):say(outA?a:b)+" Start "+esc((outA?b:a).n)+" if he is playing "+(PK?"in Week "+PK:"this week")+"."}
-else if(!games)msg=schedFail?"The schedule didn’t load, so no pick yet. Refresh to try again.":"Loading the schedule…";
-else if(!a.m||!b.m||a.m.bye||b.m.bye||a.m.week!==(a.m.pick||a.m.cur)||b.m.week!==(b.m.pick||b.m.cur)){msg=[a,b].map(function(x){
-if(!x.m)return esc(x.n)+" has no games left.";if(x.m.bye)return esc(x.n)+" has a bye in Week "+x.m.bye+".";
-if(x.m.week!==(x.m.pick||x.m.cur))return esc(x.n)+" already played in Week "+x.m.cur+".";return ""}).join(" ").trim();if(!PK&&a.m&&b.m&&a.m.week!==a.m.cur&&b.m.week!==b.m.cur)msg+=" Pick Week "+(a.m.cur+1)+" above to compare their next games."}
-else msg=Math.abs(d)<1.5?"Close call. Slight edge: "+esc(w.n):"Start "+esc(w.n);
-function row(label,x,y,hi,low){var wa="",wb="";
-if(typeof hi=="number"&&typeof low=="number"&&hi!=low){var better=label=="Under 8 points"?hi<low:hi>low;wa=better?"win":"";wb=better?"":"win"}
-return "<tr><td>"+label+'</td><td class="'+wa+'">'+x+'</td><td class="'+wb+'">'+y+"</td></tr>"}
+if(v.length<2){out.innerHTML='<p class="note">Pick two or more players and a week. You’ll get a ranking of who to start.</p>';return}
+var ks=v.map(isK);if(ks.some(Boolean)&&!ks.every(Boolean)){out.innerHTML='<p class="note">Kickers can only be compared with other kickers.</p>';return}
+var K=ks[0],P=v.map(function(n){return K?kinfo(n,PK):info(n,all,PK)});
+if(P.some(function(p){return !p})){out.innerHTML='<p class="note">Choose every name from the dropdown list.</p>';return}
+var seen={};for(var i=0;i<P.length;i++){if(seen[P[i].n]){out.innerHTML='<p class="note">'+esc(P[i].n)+' is listed twice. Choose different players.</p>';return}seen[P[i].n]=1}
+function why(p){if(p.sit)return "Unavailable ("+STAT[p.status][1]+")";if(!p.m)return "No games left";if(p.m.bye)return "Bye in Week "+p.m.bye;if(p.m.week!==(p.m.pick||p.m.cur))return "Already played in Week "+p.m.cur;return ""}
+var CLOSE=K?1:1.5,msg="";
+if(!games){out.innerHTML='<div class="verdict">'+(schedFail?"The schedule didn’t load, so no ranking yet. Refresh to try again.":"Loading the schedule…")+"</div>";return}
+function order(key){var on=P.filter(function(p){return !why(p)}).sort(function(a,b){return b[key]-a[key]});return on.concat(P.filter(function(p){return why(p)}))}
+var F=order("score"),H=K?F:order("half"),live=F.filter(function(p){return !why(p)});
+if(!live.length)msg="None of these players has a game "+(PK?"in Week "+PK:"this week")+".";
+else msg="Start "+esc(live[0].n)+(live.length>1&&live[0].score-live[1].score<CLOSE?" (close call with "+esc(live[1].n)+")":"");
+var sameOrder=F.every(function(p,i){return p===H[i]});
+function rk(L,key,lo,hi){return '<ol class="rank">'+L.map(function(p,i){var w=why(p),nx=L[i+1];
+var close=!w&&nx&&!why(nx)&&p[key]-nx[key]<CLOSE;
+return '<li class="'+(w?"off":"")+'"><span class="rkn">'+(w?"–":i+1)+'</span><span class="rkp"><b>'+esc(p.n)+'</b> <span class="pos '+p.p+'">'+p.p+'</span> <span class="rkt">'+esc(p.t)+(p.m&&!w?" · Wk "+p.m.week+" "+p.m.at+" "+esc(p.m.opp):"")+'</span></span>'+
+(w?'<span class="rkw">'+w+"</span>":'<span class="rks">'+p[key].toFixed(1)+'<small>'+p[lo].toFixed(0)+"–"+p[hi].toFixed(0)+"</small></span>")+(close?'<span class="rkc">close call with #'+(i+2)+"</span>":"")+"</li>"}).join("")+"</ol>"}
+var rankHtml=K?'<h3 class="rkh">Start order · kicker points</h3>'+rk(F,"score","lo","hi"):
+sameOrder?'<h3 class="rkh">Start order · full and half PPR</h3>'+rk(F,"score","lo","hi")+'<p class="note" style="margin-top:4px">Scores shown are full PPR (likely range below each). Half PPR gives the same order.</p>':
+'<div class="rk2"><div><h3 class="rkh">Start order · full PPR</h3>'+rk(F,"score","lo","hi")+'</div><div><h3 class="rkh">Start order · half PPR</h3>'+rk(H,"half","hlo","hhi")+"</div></div>";
+function row(label,vals,nums,lowBetter){var best=null;if(nums){var ok=nums.filter(function(x){return typeof x=="number"});if(ok.length>1&&Math.max.apply(0,ok)!==Math.min.apply(0,ok))best=lowBetter?Math.min.apply(0,ok):Math.max.apply(0,ok)}
+return "<tr><td>"+label+"</td>"+vals.map(function(x,i){return '<td class="'+(best!=null&&nums[i]===best?"win":"")+'">'+x+"</td>"}).join("")+"</tr>"}
+function col(f){return F.map(f)}
 function mt(x){return x.m&&x.m.pick&&x.m.bye?"Bye in Wk "+x.m.bye:x.m?"Wk "+x.m.week+" "+x.m.at+" "+esc(x.m.opp):"–"}
 function al(x){return x.allow!=null?x.allow.toFixed(1)+" (#"+x.rank+" of "+x.of+")":"–"}
-function pc(x){return (x*100).toFixed(0)+"%"}
-var hd=a.half-b.half;if(!a.sit&&!b.sit&&/^(Start|Close call)/.test(msg)){var hm=Math.abs(hd)<1.5?"Close call. Slight edge: "+esc((hd>0?a:b).n):"Start "+esc((hd>0?a:b).n);msg=hm===msg?"Full and half PPR: "+msg:"Full PPR: "+msg+"<br>Half PPR: "+hm}
-out.innerHTML='<div class="verdict">'+msg+'</div><table class="ct"><tr><th></th><th>'+esc(a.n)+" · "+a.p+" "+esc(a.t)+"</th><th>"+esc(b.n)+" · "+b.p+" "+esc(b.t)+"</th></tr>"+
-row("Next game",mt(a),mt(b))+'<tr><td>Weather</td><td id="cwa">–</td><td id="cwb">–</td></tr>'+row("Points per game",a.ppg.toFixed(1),b.ppg.toFixed(1),a.ppg,b.ppg)+row("Last 3 games",a.l3.toFixed(1),b.l3.toFixed(1),a.l3,b.l3)+
-row("Carries + targets per game",a.opp.toFixed(1),b.opp.toFixed(1),a.opp,b.opp)+row("20+ point games",pc(a.boom),pc(b.boom),a.boom,b.boom)+row("Under 8 points",pc(a.bust),pc(b.bust),a.bust,b.bust)+
-row("Share of offensive snaps, last 3",a.snap!=null?pc(a.snap):"–",b.snap!=null?pc(b.snap):"–",a.snap,b.snap)+row("Team points expected from betting lines",a.imp!=null?a.imp.toFixed(1):"–",b.imp!=null?b.imp.toFixed(1):"–",a.imp,b.imp)+row(PK?"Injury status (latest report)":"Injury status",a.status?STAT[a.status][1]:"Not listed",b.status?STAT[b.status][1]:"Not listed")+row("Opponent allows to position, per game",al(a),al(b),a.allow,b.allow)+row("Games played",a.G,b.G)+row("Estimated score, full PPR",a.sit?"–":a.score.toFixed(1),b.sit?"–":b.score.toFixed(1),a.sit||b.sit?null:a.score,a.sit||b.sit?null:b.score)+row("Estimated score, half PPR",a.sit?"–":a.half.toFixed(1),b.sit?"–":b.half.toFixed(1),a.sit||b.sit?null:a.half,a.sit||b.sit?null:b.half)+row("Likely range, full PPR",a.sit?"–":a.lo.toFixed(0)+" to "+a.hi.toFixed(0),b.sit?"–":b.lo.toFixed(0)+" to "+b.hi.toFixed(0))+row("Likely range, half PPR",a.sit?"–":a.hlo.toFixed(0)+" to "+a.hhi.toFixed(0),b.sit?"–":b.hlo.toFixed(0)+" to "+b.hhi.toFixed(0))+
-'</table><p class="note">Half PPR is the full PPR estimate minus half a point per catch the player averages. The player list shows projections in both half and full PPR; its other stats use full PPR. #1 means the easiest matchup. Each position has its own formula, using recent scoring, snaps, workload, betting lines and, for some positions, matchup, weather or injury status. Tested on 2024–2025 it picked the higher scorer about 63% of the time, and about 53% when estimates were within 1.5 points. Scores should land in the likely range about 6 times in 10. Check injury news before lineups lock.</p>';
-var warn=[];[a,b].forEach(function(p){if(!p.later&&(p.status=="Questionable"||p.status=="Doubtful"))warn.push(esc(p.n)+" is listed "+esc(p.status)+". Confirm he is playing before lineups lock.");if(p.status=="PS")warn.push(esc(p.n)+" is on a practice squad. He plays only if elevated.");if(p.later)warn.push(esc(p.n)+" is listed "+esc(p.status)+" for Week "+p.m.cur+". Check that he is back by Week "+p.m.pick+".");if(!p.full&&!p.sit&&p.m&&!p.m.bye)warn.push(esc(p.n)+(p.m.pick&&p.imp==null?": betting lines for Week "+p.m.pick+" aren’t posted yet, so a simpler estimate is used.":": snap or betting data is missing, so a simpler estimate is used."));if(p.deep)warn.push(esc(p.n)+" scores below the level the formula was tested on, so treat the estimate with caution.");if(!p.sit&&p.m&&!p.m.bye&&p.m.cur-p.last>2)warn.push(esc(p.n)+" has not played since Week "+p.last+". Check that he is healthy.")});
-if(!injOk)warn.push("Injury reports did not load.");if(PK&&a.m&&a.m.cur)warn.unshift("Week "+PK+" is "+(PK-a.m.cur)+" week"+(PK-a.m.cur>1?"s":"")+" away. The estimate uses stats so far; injuries, betting lines and weather can change before then.");
+function pc(x){return x==null?"–":(x*100).toFixed(0)+"%"}
+function f1(x){return x==null?"–":x.toFixed(1)}
+var hdr="<tr><th></th>"+col(function(p){return "<th>"+esc(p.n)+" · "+p.p+" "+esc(p.t)+"</th>"}).join("")+"</tr>";
+var wx='<tr><td>Weather</td>'+col(function(p,i){return '<td id="cwx'+i+'">–</td>'}).join("")+"</tr>";
+var est=function(k){return col(function(p){return why(p)?null:p[k]})};
+var body=K?row("Next game",col(mt))+wx+row("Points per game",col(function(p){return f1(p.ppg)}),col(function(p){return p.ppg}))+row("Last 3 games",col(function(p){return f1(p.l3)}),col(function(p){return p.l3}))+
+row("Field goals made per game",col(function(p){return f1(p.fgg)}),col(function(p){return p.fgg}))+row("Field goal accuracy",col(function(p){return pc(p.fgp)}),col(function(p){return p.fgp}))+row("Extra points per game",col(function(p){return f1(p.xpg)}),col(function(p){return p.xpg}))+
+row("12+ point games",col(function(p){return pc(p.boom)}),col(function(p){return p.boom}))+row("Under 5 points",col(function(p){return pc(p.bust)}),col(function(p){return p.bust}),1)+
+row("Team points expected from betting lines",col(function(p){return f1(p.imp)}),col(function(p){return p.imp}))+row("Opponent allows to kickers, per game",col(al),col(function(p){return p.allow}))+
+row("Injury status",col(function(p){return p.status?STAT[p.status][1]:"Not listed"}))+row("Games played",col(function(p){return p.G}))+
+row("Estimated score",col(function(p){return why(p)?"–":p.score.toFixed(1)}),est("score"))+row("Likely range",col(function(p){return why(p)?"–":p.lo.toFixed(0)+" to "+p.hi.toFixed(0)}))
+:row("Next game",col(mt))+wx+row("Points per game",col(function(p){return f1(p.ppg)}),col(function(p){return p.ppg}))+row("Last 3 games",col(function(p){return f1(p.l3)}),col(function(p){return p.l3}))+
+row("Carries + targets per game",col(function(p){return f1(p.opp)}),col(function(p){return p.opp}))+row("20+ point games",col(function(p){return pc(p.boom)}),col(function(p){return p.boom}))+row("Under 8 points",col(function(p){return pc(p.bust)}),col(function(p){return p.bust}),1)+
+row("Share of offensive snaps, last 3",col(function(p){return pc(p.snap)}),col(function(p){return p.snap}))+row("Team points expected from betting lines",col(function(p){return f1(p.imp)}),col(function(p){return p.imp}))+
+row(PK?"Injury status (latest report)":"Injury status",col(function(p){return p.status?STAT[p.status][1]:"Not listed"}))+row("Opponent allows to position, per game",col(al),col(function(p){return p.allow}))+row("Games played",col(function(p){return p.G}))+
+row("Estimated score, full PPR",col(function(p){return why(p)?"–":p.score.toFixed(1)}),est("score"))+row("Estimated score, half PPR",col(function(p){return why(p)?"–":p.half.toFixed(1)}),est("half"))+
+row("Likely range, full PPR",col(function(p){return why(p)?"–":p.lo.toFixed(0)+" to "+p.hi.toFixed(0)}))+row("Likely range, half PPR",col(function(p){return why(p)?"–":p.hlo.toFixed(0)+" to "+p.hhi.toFixed(0)}));
+var note=K?'Kicker points use ESPN standard scoring (FG under 40 = 3, 40–49 = 4, 50+ = 5, extra point = 1, each miss = −1). The kicker formula uses scoring so far, field goal and extra point volume, accuracy, expected team and opponent points from betting lines, the opponent’s points allowed to kickers, wind and cold. Tested on 2021–2025 it picked the higher-scoring kicker about 56% of the time (a kicker’s season average alone: about 52%), and about 66% when estimates differed by 2+ points. Kickers are hard to predict; scores land in the likely range about 6 times in 10.'
+:'Half PPR is the full PPR estimate minus half a point per catch the player averages. #1 means the easiest matchup. Each position has its own formula, using recent scoring, snaps, workload, betting lines and, for some positions, matchup, weather or injury status. Tested on 2024–2025 it picked the higher scorer of two players about 63% of the time, and about 53% when estimates were within 1.5 points, so treat close calls as coin flips. Scores should land in the likely range about 6 times in 10. Check injury news before lineups lock.';
+out.innerHTML='<div class="verdict">'+msg+"</div>"+rankHtml+'<details class="cmpd"'+(P.length<=3?" open":"")+'><summary>Side-by-side details</summary><div class="ctw"><table class="ct">'+hdr+body+'</table></div></details><p class="note">'+note+"</p>";
+var warn=[];P.forEach(function(p){
+if(K){if(!p.full&&p.m&&!p.m.bye)warn.push(esc(p.n)+": betting lines aren’t posted yet, so league-average team points are used.");if(!p.sit&&p.m&&!p.m.bye&&p.m.cur-p.last>2)warn.push(esc(p.n)+" has not kicked since Week "+p.last+". Check that he is still the team’s kicker.");return}
+if(!p.later&&(p.status=="Questionable"||p.status=="Doubtful"))warn.push(esc(p.n)+" is listed "+esc(p.status)+". Confirm he is playing before lineups lock.");if(p.status=="PS")warn.push(esc(p.n)+" is on a practice squad. He plays only if elevated.");if(p.later)warn.push(esc(p.n)+" is listed "+esc(p.status)+" for Week "+p.m.cur+". Check that he is back by Week "+p.m.pick+".");if(!p.full&&!p.sit&&p.m&&!p.m.bye)warn.push(esc(p.n)+(p.m.pick&&p.imp==null?": betting lines for Week "+p.m.pick+" aren’t posted yet, so a simpler estimate is used.":": snap or betting data is missing, so a simpler estimate is used."));if(p.deep)warn.push(esc(p.n)+" scores below the level the formula was tested on, so treat the estimate with caution.");if(!p.sit&&p.m&&!p.m.bye&&p.m.cur-p.last>2)warn.push(esc(p.n)+" has not played since Week "+p.last+". Check that he is healthy.")});
+if(!K&&!injOk)warn.push("Injury reports did not load.");
+if(!PK&&P.every(function(p){return p.m&&!p.m.bye&&p.m.week!==p.m.cur}))warn.unshift("All of these players already played this week. Pick Week "+(P[0].m.cur+1)+" above to rank their next games.");
+if(PK&&P[0].m&&P[0].m.cur)warn.unshift("Week "+PK+" is "+(PK-P[0].m.cur)+" week"+(PK-P[0].m.cur>1?"s":"")+" away. The estimate uses stats so far; injuries, betting lines and weather can change before then.");
 if(warn.length)out.innerHTML+='<p class="note"><b>'+warn.join("<br>")+"</b></p>";
-[[a,"cwa"],[b,"cwb"]].forEach(function(p){if(!p[0].m||p[0].m.bye)return;var gm=p[0].m.g,key=gm.home+gm.day;weather(gm).then(function(t){var el=$(p[1]);if(el)el.textContent=t.text;if(!wxNow[key]&&t.ok){wxNow[key]=t;compare()}else if(wxNow[key]&&el)el.textContent=wxNow[key].text})})}
+F.forEach(function(p,i){if(!p.m||p.m.bye)return;var gm=p.m.g,key=gm.home+gm.day;weather(gm).then(function(t){var el=$("cwx"+i);if(el)el.textContent=t.text;if(!wxNow[key]&&t.ok){wxNow[key]=t;compare()}else if(wxNow[key]&&el)el.textContent=wxNow[key].text})})}
 function cmpInit(){
 var seen={};rows.concat(krows).forEach(function(r){var o=seen[r.n];if(!o||r.s>=o.s)seen[r.n]={n:r.n,s:r.s,tag:(r.p||"")+" "+(r.t||"")}});
 NAMES=Object.keys(seen).sort().map(function(n){return seen[n]});compare()}
@@ -690,7 +718,7 @@ if(e.key=="ArrowDown"||e.key=="ArrowUp"){e.preventDefault();cur=(cur+(e.key=="Ar
 else if(e.key=="Enter"&&hits.length){e.preventDefault();pick(cur<0?0:cur)}else if(e.key=="Escape")hide()});
 ul.addEventListener("pointerdown",function(e){e.preventDefault()});
 ul.addEventListener("click",function(e){var li=e.target.closest("li");if(li){pick(+li.dataset.i);inp.blur()}})}
-acSetup("p1");acSetup("p2");$("cw").addEventListener("change",compare);
+cmpAdd("",1);cmpAdd("",1);$("cmpadd").onclick=function(){cmpAdd("")};$("cw").addEventListener("change",compare);
 function seasonNames(){var S=+$("season").value,seen={};(posF=="K"?krows:rows).forEach(function(r){if(r.s!==S)return;var o=seen[r.n];if(!o||r.w>=o.w)seen[r.n]={n:r.n,w:r.w,tag:(r.p||"")+" "+(r.t||"")}});
 return Object.keys(seen).sort().map(function(n){return seen[n]})}
 function qSync(){$("qx").hidden=!$("q").value}
