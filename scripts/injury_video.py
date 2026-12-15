@@ -139,6 +139,18 @@ def main():
                      if p in status and (i < TOP or status[p][0] == "Injured reserve")),
                     key=lambda p: (status[p][0] == "Injured reserve", -ppg[p]))
     date = f"{today:%B} {today.day}, {today.year}"
+    # Skip a new video when nothing changed since the last one (keeps the repository small).
+    sig = hashlib.sha256(json.dumps([week, [(p, status[p][0], status[p][1]) for p in listed]]).encode()).hexdigest()[:16]
+    try:
+        prev = json.load(open("data/injury_video.json"))
+    except (OSError, ValueError):
+        prev = {}
+    if prev.get("sig") == sig and prev.get("week") == int(week):
+        prev["checked"] = date
+        with open("data/injury_video.json", "w") as f:
+            json.dump(prev, f)
+        print("No injury changes since", prev.get("date"), "- keeping that video.")
+        return
     slides, scripts = [], []
 
     image, draw = slide(f"Week {week} injury update", date)
@@ -194,7 +206,7 @@ def main():
                             "-movflags", "+faststart", "data/injury_video.mp4"], check=True)
     slides[0].save("data/injury_video.jpg", quality=85)
     with open("data/injury_video.json", "w") as f:
-        json.dump({"week": int(week), "date": date, "voice": voiced,
+        json.dump({"week": int(week), "date": date, "voice": voiced, "sig": sig, "checked": date,
                    "made": today.strftime("%Y%m%d%H%M%S")}, f)
     print("video: week", week, "players", len(listed), "slides", len(slides), "voice", voiced)
 

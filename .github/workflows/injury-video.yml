@@ -1,9 +1,9 @@
-name: Injury video (Thursday and Friday)
+name: Daily injury video
 
 on:
   schedule:
-    # Thursday 15:00 UTC = Thursday 7 AM Pacific (standard time), before Thursday Night Football
-    - cron: "0 15 * * 4"
+    # Every day 15:00 UTC = 7 AM Pacific (standard time)
+    - cron: "0 15 * * *"
     # Saturday 01:00 UTC = Friday 5 PM Pacific (standard time)
     - cron: "0 1 * * 6"
   workflow_dispatch: {}

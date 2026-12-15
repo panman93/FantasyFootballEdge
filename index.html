@@ -219,11 +219,11 @@ main a{color:var(--acc);font-weight:500}
 <section class="card" id="vid" hidden>
 <details open><summary id="vidh">Injury video</summary>
 <video id="vidv" controls playsinline preload="metadata"></video>
-<p class="note">Made automatically every Thursday morning (before Thursday Night Football) and again Friday evening, from nflverse data. The Thursday video mainly covers the teams playing Thursday, since most other teams haven’t set game statuses yet; Friday’s replaces it with the full list. Includes on-screen captions and a computer-generated voice.</p>
+<p class="note">Checked automatically every morning and again Friday evening, from nflverse data; a new video is made whenever the injury list changes. Early in the week the list is short, because most teams set Questionable, Doubtful and Out statuses only a day or two before their game. Includes on-screen captions and a computer-generated voice.</p>
 </details>
 </section>
 
-<p class="card note vnone">This week’s injury video isn’t ready yet. New ones are made every Thursday morning and Friday evening.</p>
+<p class="card note vnone">This week’s injury video isn’t ready yet. The injury list is checked every morning and Friday evening.</p>
 </section>
 <section class="pg" data-pg="metrics">
 <section class="card" id="mx">
@@ -713,7 +713,7 @@ fetch("data/live.csv",{cache:"no-store"}).then(function(r){return r.ok?r.text():
 showFormula();
 setInterval(function(){if(games){wxCache={};wxNow={};weekWeather();compare()}},9e5);
 fetch("data/injury_video.json",{cache:"no-store"}).then(function(r){return r.ok?r.json():Promise.reject()}).then(function(j){
-var v="?v="+encodeURIComponent(j.made||j.date);$("vidv").poster="data/injury_video.jpg"+v;$("vidv").src="data/injury_video.mp4"+v;$("vidh").textContent="Week "+j.week+" injury video ("+j.date+")";$("vid").hidden=false}).catch(function(){});
+var v="?v="+encodeURIComponent(j.made||j.date);$("vidv").poster="data/injury_video.jpg"+v;$("vidv").src="data/injury_video.mp4"+v;$("vidh").textContent="Week "+j.week+" injury video ("+j.date+(j.checked&&j.checked!=j.date?"; no changes as of "+j.checked:"")+")";$("vid").hidden=false}).catch(function(){});
 loadMap("snaps.csv",snaps,"s");loadMap("injuries.csv",injuries,"i");
 function init(){
 var ss=[];rows.forEach(function(r){if(ss.indexOf(r.s)<0)ss.push(r.s)});ss.sort(function(a,b){return b-a});
