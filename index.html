@@ -158,6 +158,9 @@ li.off .rkn{background:var(--alt);color:var(--mut)}li.off{opacity:.75}
 #wvout .bp{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}#wvout .bp span{border:1px solid var(--line);border-radius:999px;padding:4px 10px;font-size:13px;background:var(--alt)}
 #wvt{width:100%}#wvt tr.cols th{top:0}#wvt th[data-k]{cursor:pointer}#wvt td.nmc,#wvt th[data-k=n]{text-align:left}#wvt .sch{display:block;color:var(--mut);font-size:12px}
 #wvt tr.off td{opacity:.6}#wvt .why{color:var(--dn);font-size:12.5px}
+#wv .sl{border:1px solid var(--line);border-left:4px solid var(--acc);border-radius:12px;padding:12px 14px;background:var(--alt);margin:10px 0 16px}
+#wv .sl h3,#wv .wvh{font-family:"Oswald","Arial Narrow",Impact,sans-serif;text-transform:uppercase;letter-spacing:.06em;font-size:15px;margin:0 0 4px}
+#slu{min-width:220px;flex:1}#slmsg.err{color:var(--dn)}#wvt .up{color:var(--up);font-weight:600}#wvt .dnv{color:var(--mut)}
 /* ---- Pages ---- */
 #nav{position:sticky;top:0;z-index:20;background:var(--board);border-bottom:3px solid var(--yl);box-shadow:0 2px 8px rgba(0,0,0,.25)}
 #nav>div{max-width:1320px;margin:0 auto;display:flex;gap:4px;overflow-x:auto;padding:6px 12px;scrollbar-width:none}
@@ -256,7 +259,13 @@ main a{color:var(--acc);font-weight:500}
 <section class="pg" data-pg="waivers">
 <section class="card" id="wv">
 <h2>Waiver wire pickups</h2>
-<p class="note">In your league app (ESPN, Yahoo, Sleeper or any other), open the list of available players, select it, copy it and paste it below. The page finds the NFL players in the text and ranks who to pick up. What you paste stays on your device; it isn’t sent anywhere.</p>
+<div class="sl"><h3>Sleeper league</h3>
+<p class="note" id="slintro">Connect your Sleeper league to see every player who isn’t on a roster in your league, ranked, and how each compares with your own team. Enter your Sleeper username (or a league ID). Sleeper shares league data publicly; nothing is posted to your league.</p>
+<div class="row"><input id="slu" placeholder="Sleeper username or league ID" aria-label="Sleeper username or league ID" autocomplete="off" autocapitalize="off" spellcheck="false"><button type="button" class="p" id="slgo">Connect</button>
+<select id="sll" aria-label="League" hidden></select><select id="slt" aria-label="Your team" hidden></select><button type="button" id="slx" hidden>Disconnect</button></div>
+<p class="note" id="slmsg" style="margin:6px 0 0"></p></div>
+<h3 class="wvh">Or paste a list from any app</h3>
+<p class="note">In ESPN, Yahoo or any other app, open the list of available players, select it, copy it and paste it below. The page finds the NFL players in the text and ranks who to pick up. What you paste stays on your device; it isn’t sent anywhere.</p>
 <textarea id="wvin" rows="6" placeholder="Paste your league’s available players here…" aria-label="Waiver wire text"></textarea>
 <div class="row" style="margin-top:8px"><button type="button" class="p" id="wvgo">Find pickups</button><button type="button" id="wvclr">Clear</button>
 <select id="wvsc" aria-label="Scoring"><option value="score">Full PPR</option><option value="half">Half PPR</option></select></div>
@@ -740,7 +749,43 @@ ul.addEventListener("pointerdown",function(e){e.preventDefault()});
 ul.addEventListener("click",function(e){var li=e.target.closest("li");if(li){pick(+li.dataset.i);inp.blur()}})}
 cmpAdd("",1);cmpAdd("",1);$("cmpadd").onclick=function(){cmpAdd("")};$("cw").addEventListener("change",compare);
 
-(function(){var pos="ALL",sk=null,sd=-1,last=null,KEY2="ffe_waiver_text";
+(function(){var pos="ALL",sk=null,sd=-1,last=null,KEY2="ffe_waiver_text",src="paste",SL={};
+function lsSet(k,v){try{if(v==null)localStorage.removeItem(k);else localStorage.setItem(k,v)}catch(e){}}
+function ld(k){try{return localStorage.getItem(k)}catch(e){return null}}
+function sget(p){return fetch("https://api.sleeper.app/v1"+p).then(function(r){if(!r.ok)throw r.status;return r.json()})}
+function smap(){if(SL.map)return Promise.resolve(SL.map);
+return fetch("data/sleeper_players.json",{cache:"no-store"}).then(function(r){if(!r.ok)throw 0;return r.json()}).catch(function(){
+return sget("/players/nfl").then(function(full){var m={};Object.keys(full).forEach(function(id){var p=full[id];if(["QB","RB","WR","TE","K"].indexOf(p.position)<0)return;m[id]=[String(p.gsis_id||"").trim(),p.full_name||((p.first_name||"")+" "+(p.last_name||"")).trim(),p.position,p.team||""]});return m})}).then(function(m){SL.map=m;return m})}
+function smsg(t,err){$("slmsg").textContent=t;$("slmsg").className="note"+(err?" err":"")}
+function sSeason(){return rows.reduce(function(m,r){return Math.max(m,r.s)},0)||new Date().getFullYear()}
+function sConnect(){var q=$("slu").value.trim();if(!q){smsg("Enter your Sleeper username or a league ID.",1);return}
+smsg("Connecting…");lsSet("ffe_sl_user",q);
+if(/^\d{9,}$/.test(q)){$("sll").hidden=true;sLeague(q);return}
+sget("/user/"+encodeURIComponent(q)).then(function(u){if(!u||!u.user_id)throw "nouser";SL.uid=u.user_id;return sget("/user/"+u.user_id+"/leagues/nfl/"+sSeason())}).then(function(L){
+if(!L||!L.length){smsg("No "+sSeason()+" Sleeper leagues found for that username.",1);return}
+$("sll").innerHTML=L.map(function(l){return '<option value="'+esc(l.league_id)+'">'+esc(l.name)+"</option>"}).join("");$("sll").hidden=L.length<2;
+var keep=ld("ffe_sl_league");if(keep&&L.some(function(l){return l.league_id==keep}))$("sll").value=keep;sLeague($("sll").value)}).catch(function(e){
+smsg(e=="nouser"||e==404?"Sleeper doesn’t recognize that username. Check the spelling (it’s your Sleeper username, not your display name).":"Couldn’t reach Sleeper. Check your connection and try again.",1)})}
+function sLeague(lid){smsg("Loading your league…");lsSet("ffe_sl_league",lid);
+Promise.all([sget("/league/"+lid),sget("/league/"+lid+"/rosters"),sget("/league/"+lid+"/users"),smap()]).then(function(r){
+if(!r[0])throw "nolg";SL.lid=lid;SL.league=r[0];SL.rosters=r[1]||[];SL.users=r[2]||[];
+var names={};SL.users.forEach(function(u){names[u.user_id]=(u.metadata&&u.metadata.team_name)||u.display_name||"Team"});
+$("slt").innerHTML='<option value="">Choose your team…</option>'+SL.rosters.map(function(ro){return '<option value="'+ro.roster_id+'">'+esc(names[ro.owner_id]||("Team "+ro.roster_id))+"</option>"}).join("");
+var mine=SL.rosters.filter(function(ro){return SL.uid&&ro.owner_id==SL.uid})[0],keep=ld("ffe_sl_team");
+$("slt").value=mine?String(mine.roster_id):(keep&&SL.rosters.some(function(ro){return String(ro.roster_id)==keep})?keep:"");$("slt").hidden=false;$("slx").hidden=false;
+var rec=+((SL.league.scoring_settings||{}).rec||0);$("wvsc").value=rec>=0.75?"score":"half";
+smsg("Connected to "+SL.league.name+" ("+(rec>=0.75?"full PPR":rec>=0.25?"half PPR":"standard scoring; half PPR is the closest shown")+").");
+src="sleeper";run()}).catch(function(){smsg("Couldn’t load that league. Check the league ID, or connect with your username.",1)})}
+function sFree(){var ros={},rosN={},my=[],myId=$("slt").value,M=SL.map||{};
+SL.rosters.forEach(function(ro){var ids=(ro.players||[]).concat(ro.reserve||[],ro.taxi||[]);ids.forEach(function(id){var p=M[id];if(!p)return;if(p[0])ros[p[0]]=1;rosN[core(p[1])+"|"+p[2]]=1;if(String(ro.roster_id)==myId)my.push(p)})});
+var L=index().filter(function(o){var id=idOf(o.n);return !(id&&ros[id])&&!rosN[o.full+"|"+o.p]});
+return {fa:L,my:my}}
+var IDS=null;function idOf(n){if(!IDS){IDS={};rows.concat(krows).forEach(function(r){if(r.id)IDS[r.n]=r.id})}return IDS[n]}
+$("slgo").onclick=sConnect;$("slu").addEventListener("keydown",function(e){if(e.key=="Enter")sConnect()});
+$("sll").onchange=function(){sLeague($("sll").value)};
+$("slt").onchange=function(){lsSet("ffe_sl_team",$("slt").value);if(src=="sleeper")run()};
+$("slx").onclick=function(){SL={map:SL.map};src="paste";lsSet("ffe_sl_user",null);lsSet("ffe_sl_league",null);lsSet("ffe_sl_team",null);$("sll").hidden=$("slt").hidden=$("slx").hidden=true;$("slu").value="";smsg("");run()};
+
 function T(s){return String(s).toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/['’`.]/g,"").replace(/[^a-z0-9]+/g," ").trim()}
 function core(n){return T(n).replace(/ (jr|sr|ii|iii|iv|v)$/,"")}
 function index(){var S=rows.reduce(function(m,r){return Math.max(m,r.s)},0),best={};
@@ -757,39 +802,50 @@ if(c.length==1)byT=c;if(byT.length==1){if(!used[byT[0].n])used[byT[0].n]={o:byT[
 return {list:Object.keys(used).map(function(n){return used[n].o}),amb:amb.filter(function(x,i,a){return a.indexOf(x)==i})}}
 function why(p){if(p.sit)return "Unavailable ("+STAT[p.status][1]+")";if(!p.m)return "No games left";if(p.m.bye)return "Bye in Week "+p.m.bye;return ""}
 function run(){var txt=$("wvin").value,out=$("wvout");try{localStorage.setItem(KEY2,txt)}catch(e){}
-if(!txt.trim()){out.innerHTML='<p class="note">Paste your league’s list of available players above.</p>';last=null;return}
+if(src=="sleeper"&&SL.rosters)return runSleeper();
+if(!txt.trim()){out.innerHTML='<p class="note">Connect your Sleeper league, or paste your league’s list of available players above.</p>';last=null;return}
 if(!rows.length){out.innerHTML='<p class="note">Player data is still loading…</p>';return}
 if(!games){out.innerHTML='<p class="note">'+(schedFail?"The schedule didn’t load. Refresh to try again.":"Loading the schedule…")+"</p>";return}
 var f=find(txt),S=rows.reduce(function(m,r){return Math.max(m,r.s)},0),all=rows.filter(function(r){return r.s===S});
 var P=f.list.map(function(o){var p=o.p=="K"?kinfo(o.n.toLowerCase(),0):info(o.n.toLowerCase(),all,0);if(p&&o.p=="K"){p.half=p.score;p.hlo=p.lo;p.hhi=p.hi}return p}).filter(Boolean);
-last={P:P,amb:f.amb};paint()}
+last={P:P,amb:f.amb,mine:null,label:"in your list"};paint()}
+function runSleeper(){var out=$("wvout");if(!rows.length||!games){out.innerHTML='<p class="note">Loading player data…</p>';return}
+var S=sSeason(),all=rows.filter(function(r){return r.s===S}),f=sFree();
+function one(o,K){var p=K?kinfo(o.toLowerCase(),0):info(o.toLowerCase(),all,0);if(p&&K){p.half=p.score;p.hlo=p.lo;p.hhi=p.hi}return p}
+var P=f.fa.map(function(o){return one(o.n,o.p=="K")}).filter(function(p){return p&&p.G>=1});
+var mine=null;if($("slt").value){mine=[];var known={};index().forEach(function(o){known[o.full+"|"+o.p]=o.n});
+f.my.forEach(function(x){var n=known[core(x[1])+"|"+x[2]];if(n){var p=one(n,x[2]=="K");if(p)mine.push(p)}})}
+last={P:P,amb:[],mine:mine,label:"available in "+SL.league.name};paint()}
 function paint(){var out=$("wvout");if(!last)return;var P=last.P,key=$("wvsc").value,K=key=="half"?["hlo","hhi"]:["lo","hi"];
 if(!P.length){out.innerHTML='<p class="note">No NFL players were found in that text. Copy the list itself (the player names), not a screenshot. Names can be full (Jahmyr Gibbs) or short (J. Gibbs).</p>'+(last.amb.length?'<p class="note">Couldn’t tell which player: '+esc(last.amb.join(", "))+". Include the team next to the name.</p>":"");return}
 var V=P.filter(function(p){return pos=="ALL"?p.p!="K":p.p==pos});
 var k=sk||key;function val(p){return k=="n"?p.n:k=="proj"?p[key]:p[k]}
 V.sort(function(a,b){var wa=why(a)?1:0,wb=why(b)?1:0;if(wa!=wb&&(k==key||k=="proj"))return wa-wb;var x=val(a),y=val(b);if(k=="n")return sd*String(x).localeCompare(y);if(x==null)return 1;if(y==null)return -1;return sd*(x<y?-1:x>y?1:0)});
 var live=P.filter(function(p){return !why(p)}),best={};live.forEach(function(p){if(!best[p.p]||p[key]>best[p.p][key])best[p.p]=p});
-var top=live.filter(function(p){return p.p!="K"}).sort(function(a,b){return b[key]-a[key]})[0];
+var worst={};if(last.mine)last.mine.forEach(function(p){if(why(p))return;if(!worst[p.p]||p[key]<worst[p.p][key])worst[p.p]=p});
+P.forEach(function(p){var w=worst[p.p];p.up=!why(p)&&w&&last.mine?p[key]-w[key]:null;p.upOf=w?w.n:null;if(last.mine&&!w&&!why(p))p.up=p[key]});
+var top=live.filter(function(p){return p.p!="K"}).sort(function(a,b){return last.mine?((b.up==null?-99:b.up)-(a.up==null?-99:a.up)):b[key]-a[key]})[0];
 var wk=live[0]&&live[0].m?live[0].m.week:null;
-var html='<div class="verdict">'+(top?"Top pickup: "+esc(top.n)+" ("+top.p+", "+top[key].toFixed(1)+" projected)":"No available player has a game next week.")+"</div>";
+var html='<div class="verdict">'+(top?"Top pickup: "+esc(top.n)+" ("+top.p+", "+top[key].toFixed(1)+" projected"+(last.mine&&top.upOf?", +"+top.up.toFixed(1)+" over "+esc(top.upOf):"")+")":"No available player has a game next week.")+"</div>";
 html+='<div class="bp">'+["QB","RB","WR","TE","K"].filter(function(x){return best[x]}).map(function(x){return "<span>Best "+x+": <b>"+esc(best[x].n)+"</b> "+best[x][key].toFixed(1)+"</span>"}).join("")+"</div>";
-var C=[["rk","#"],["n","Player"],["g","Next game"],["proj","Proj"],["ppg","PPG"],["l3","Last 3"],["opp","Touches/G"],["snap","Snap %"]];
-html+='<p class="note" style="margin:4px 0 8px">Found '+P.length+" player"+(P.length==1?"":"s")+" in your list"+(wk?" · projections for Week "+wk:"")+" · "+($("wvsc").value=="half"?"half PPR":"full PPR")+" (kickers: ESPN standard). Tap a column to sort.</p>";
+var C=[["rk","#"],["n","Player"],["g","Next game"],["proj","Proj"]].concat(last.mine?[["up","Upgrade"]]:[]).concat([["ppg","PPG"],["l3","Last 3"],["opp","Touches/G"],["snap","Snap %"]]);
+html+='<p class="note" style="margin:4px 0 8px">'+(last.mine===undefined||src!="sleeper"?"Found ":"")+P.length+" player"+(P.length==1?"":"s")+" "+esc(last.label)+(src=="sleeper"&&!last.mine?" · choose your team above to see upgrades":"")+(wk?" · projections for Week "+wk:"")+" · "+($("wvsc").value=="half"?"half PPR":"full PPR")+" (kickers: ESPN standard). Tap a column to sort.</p>";
 html+='<div class="tw"><table id="wvt"><thead><tr class="cols">'+C.map(function(c){var on=(sk||key)==(c[0]=="proj"?key:c[0])||(c[0]=="proj"&&!sk);return "<th"+(c[0]=="rk"||c[0]=="g"?"":' data-k="'+c[0]+'"')+(on&&c[0]!="rk"?' class="s"':"")+">"+c[1]+"</th>"}).join("")+"</tr></thead><tbody>";
 var n=0;html+=V.map(function(p){var w=why(p);return '<tr class="'+(w?"off":"")+'"><td>'+(w?"–":++n)+'</td><td class="nmc"><span class="nm">'+esc(p.n)+'</span> <span class="pos '+p.p+'">'+p.p+"</span>"+(p.status&&STAT[p.status]&&!p.sit?' <span class="inj">'+esc(STAT[p.status][1])+"</span>":"")+'<span class="sch">'+esc(p.t)+(p.deep?" · limited data":"")+"</span></td>"+
-"<td>"+(w?'<span class="why">'+w+"</span>":"Wk "+p.m.week+" "+p.m.at+" "+esc(p.m.opp))+"</td><td><b>"+(w?"–":p[key].toFixed(1))+"</b>"+(w?"":'<span class="sch">'+p[K[0]].toFixed(0)+"–"+p[K[1]].toFixed(0)+"</span>")+"</td><td>"+(p.ppg!=null?p.ppg.toFixed(1):"–")+"</td><td>"+(p.l3!=null?p.l3.toFixed(1):"–")+"</td><td>"+(p.opp!=null?p.opp.toFixed(1):"–")+"</td><td>"+(p.snap!=null?(p.snap*100).toFixed(0)+"%":"–")+"</td></tr>"}).join("")+"</tbody></table></div>";
+"<td>"+(w?'<span class="why">'+w+"</span>":"Wk "+p.m.week+" "+p.m.at+" "+esc(p.m.opp))+"</td><td><b>"+(w?"–":p[key].toFixed(1))+"</b>"+(w?"":'<span class="sch">'+p[K[0]].toFixed(0)+"–"+p[K[1]].toFixed(0)+"</span>")+"</td>"+(last.mine?"<td>"+(p.up==null?"–":p.up>0?'<span class="up">+'+p.up.toFixed(1)+'</span><span class="sch">'+(p.upOf?"over "+esc(p.upOf):"no "+p.p+" on your team")+"</span>":'<span class="dnv">'+p.up.toFixed(1)+"</span>")+"</td>":"")+"<td>"+(p.ppg!=null?p.ppg.toFixed(1):"–")+"</td><td>"+(p.l3!=null?p.l3.toFixed(1):"–")+"</td><td>"+(p.opp!=null?p.opp.toFixed(1):"–")+"</td><td>"+(p.snap!=null?(p.snap*100).toFixed(0)+"%":"–")+"</td></tr>"}).join("")+"</tbody></table></div>";
 if(!V.length)html+='<p class="note">No '+pos+" players in your list.</p>";
 if(last.amb.length)html+='<p class="note">Couldn’t tell which player: '+esc(last.amb.join(", "))+". Several NFL players share that short name; include the team next to it.</p>";
+if(last.mine)html+='<p class="note"><b>Upgrade</b> = the player’s projection minus your lowest-projected player at the same position who has a game (bye weeks and injured players on your team aren’t counted).</p>';
 html+='<p class="note"><b>Proj</b> is the same weekly estimate as Start/Sit, for each player’s next game (likely range below it). It’s tested for weekly lineup choices, not for long-term value, so for season-long pickups also weigh <b>Last 3</b>, <b>Touches/G</b> and <b>Snap %</b>: a rising role usually matters more than one good matchup. Players on IR, ruled out or on a bye are listed last.</p>';
 out.innerHTML=html;
 $("wvt").tHead.onclick=function(e){var th=e.target.closest("th"),c=th&&th.getAttribute("data-k");if(!c)return;var cur=sk||"proj";if(c==cur)sd=-sd;else{sd=c=="n"?1:-1}sk=c=="proj"?null:c;if(c=="proj"&&cur!="proj")sd=-1;paint()}}
 $("wvpos").innerHTML=["ALL","QB","RB","WR","TE","K"].map(function(p){return '<button data-p="'+p+'"'+(p=="ALL"?' class="on" title="QB, RB, WR and TE"':"")+">"+(p=="ALL"?"All (no K)":p)+"</button>"}).join("");
 $("wvpos").onclick=function(e){var p=e.target.getAttribute("data-p");if(!p)return;pos=p;[].forEach.call($("wvpos").children,function(b){b.className=b.getAttribute("data-p")==p?"on":""});paint()};
-var tm;$("wvin").addEventListener("input",function(){clearTimeout(tm);tm=setTimeout(run,400)});
-$("wvgo").onclick=run;$("wvclr").onclick=function(){$("wvin").value="";run();$("wvin").focus()};$("wvsc").onchange=function(){sk=null;sd=-1;paint()};
+var tm;$("wvin").addEventListener("input",function(){src="paste";clearTimeout(tm);tm=setTimeout(run,400)});
+$("wvgo").onclick=function(){src="paste";run()};$("wvclr").onclick=function(){$("wvin").value="";run();$("wvin").focus()};$("wvsc").onchange=function(){sk=null;sd=-1;paint()};
 try{var sv=localStorage.getItem(KEY2);if(sv)$("wvin").value=sv}catch(e){}
 window.wvRun=run;
-var tries=0,iv=setInterval(function(){if((rows.length&&games)||++tries>60){clearInterval(iv);if($("wvin").value.trim())run()}},500);
+var tries=0,iv=setInterval(function(){if((rows.length&&games)||++tries>60){clearInterval(iv);var u=ld("ffe_sl_user");if(u){$("slu").value=u;sConnect()}else if($("wvin").value.trim())run()}},500);
 })();
 function seasonNames(){var S=+$("season").value,seen={};(posF=="K"?krows:rows).forEach(function(r){if(r.s!==S)return;var o=seen[r.n];if(!o||r.w>=o.w)seen[r.n]={n:r.n,w:r.w,tag:(r.p||"")+" "+(r.t||"")}});
 return Object.keys(seen).sort().map(function(n){return seen[n]})}

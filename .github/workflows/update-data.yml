@@ -100,6 +100,12 @@ jobs:
           TANK01_KEY: ${{ secrets.TANK01_KEY }}
         run: python3 scripts/live_injuries.py
 
+      - name: Sleeper player list (for league connections)
+        # Once a day only, as Sleeper asks
+        if: github.event_name == 'workflow_dispatch' || github.event.schedule == '0 11 * * *'
+        continue-on-error: true
+        run: python3 scripts/sleeper_players.py
+
       - name: Save changes
         run: |
           git config user.name "github-actions"
