@@ -288,7 +288,7 @@ main a{color:var(--acc);font-weight:500}
 <div class="row" style="margin:10px 0"><span id="drpos" class="row seg"></span><span class="pill" id="drinfo"></span></div>
 <div class="tw"><table id="drt"><thead></thead><tbody></tbody></table></div>
 <details style="margin-top:12px"><summary>How to read this page</summary><div class="note" id="drhelp">
-<p><b>Rank</b> = consensus overall rank across draft analysts (NFL Draft Mock, as of Aug 14, 2026). <b>Kiper</b> = Mel Kiper Jr.’s position rank on ESPN (Dec 4, 2026); a number in parentheses is his overall top-25 rank. Rankings change only when this list is refreshed.</p>
+<p><b>Fantasy rank</b> numbers only the prospects on this page, in NFL rank order; prospects without an NFL rank follow, by Kiper’s position rank. On a position tab it restarts at 1 for that position. <b>NFL rank</b> = consensus overall rank across draft analysts for all positions (NFL Draft Mock, as of Aug 14, 2026), so it skips numbers that belong to linemen, defenders and other non-fantasy positions; it shows roughly where NFL teams are expected to draft a player. <b>Kiper</b> = Mel Kiper Jr.’s position rank on ESPN (Dec 4, 2026); a number in parentheses is his overall top-25 rank. Rankings change only when this list is refreshed.</p>
 <p><b>Stats</b> are from each prospect’s latest college season (regular season). <b>Career</b> adds every season since 2023, including at other schools after a transfer. Per-game numbers use the team’s games, so they can be low for players who missed games.</p>
 <p><b>Yds share</b> = player’s receiving yards ÷ team passing yards. <b>TD share</b> = receiving touchdowns ÷ team passing touchdowns. <b>Dominator</b> = the average of the two; for receivers, about 30%+ is a strong sign of an NFL-caliber college producer, 20% or less is a concern. For running backs, <b>Scrimmage share</b> = rushing + receiving yards ÷ team rushing + passing yards; 25%+ is a heavy workload.</p>
 <p>For quarterbacks, <b>Cmp%</b>, <b>YPA</b> (yards per attempt) and touchdown-to-interception ratio measure passing; rushing yards matter for fantasy. These numbers describe college production; they have not been tested here as predictors of NFL fantasy scoring. Draft round, landing spot and age also matter a lot.</p></div></details>
@@ -744,7 +744,7 @@ addEventListener("hashchange",function(){go();scrollTo(0,0)});go();})();
 </script>
 <script>
 (function(){
-var D=null,pos="ALL",sk="cons",sd=1;
+var D=null,pos="ALL",sk="fr",sd=1;
 function $(i){return document.getElementById(i)}
 function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
 function n(x){return x==null||x===""?0:+x}
@@ -766,30 +766,31 @@ o.tot=p.pos=="QB"?o.pyd:p.pos=="RB"?o.ryd+o.cyd:o.cyd;o.td=p.pos=="QB"?o.ptd+o.r
 o.share=p.pos=="RB"?o.scr:p.pos=="QB"?null:o.dom;
 o.ctot=p.pos=="QB"?C.pyd:p.pos=="RB"?C.ryd+C.cyd:C.cyd;return o}
 var COL={
-ALL:[["cons","Rank"],["name","Player"],["kp","Kiper"],["cls","Class"],["htwt","Ht / Wt"],["yr","Season"],["tot","Yds"],["td","TD"],["ypg","Yds/G"],["share","Share"],["ctot","Career yds"]],
-QB:[["cons","Rank"],["name","Player"],["kp","Kiper"],["cls","Class"],["htwt","Ht / Wt"],["yr","Season"],["cmp","Cmp%"],["pyd","Pass yds"],["ptd","TD"],["int","INT"],["ypa","YPA"],["ryd","Rush yds"],["rtd","Rush TD"],["ctot","Career pass yds"]],
-RB:[["cons","Rank"],["name","Player"],["kp","Kiper"],["cls","Class"],["htwt","Ht / Wt"],["yr","Season"],["car","Car"],["ryd","Rush yds"],["ypc","YPC"],["rtd","Rush TD"],["rec","Rec"],["cyd","Rec yds"],["scr","Scrimmage share"],["ctot","Career yds"]],
-WR:[["cons","Rank"],["name","Player"],["kp","Kiper"],["cls","Class"],["htwt","Ht / Wt"],["yr","Season"],["rec","Rec"],["cyd","Rec yds"],["ypr","YPR"],["ctd","Rec TD"],["ysh","Yds share"],["tsh","TD share"],["dom","Dominator"],["ctot","Career rec yds"]]};
+ALL:[["fr","Fantasy rank"],["cons","NFL rank"],["name","Player"],["kp","Kiper"],["cls","Class"],["htwt","Ht / Wt"],["yr","Season"],["tot","Yds"],["td","TD"],["ypg","Yds/G"],["share","Share"],["ctot","Career yds"]],
+QB:[["fr","Fantasy rank"],["cons","NFL rank"],["name","Player"],["kp","Kiper"],["cls","Class"],["htwt","Ht / Wt"],["yr","Season"],["cmp","Cmp%"],["pyd","Pass yds"],["ptd","TD"],["int","INT"],["ypa","YPA"],["ryd","Rush yds"],["rtd","Rush TD"],["ctot","Career pass yds"]],
+RB:[["fr","Fantasy rank"],["cons","NFL rank"],["name","Player"],["kp","Kiper"],["cls","Class"],["htwt","Ht / Wt"],["yr","Season"],["car","Car"],["ryd","Rush yds"],["ypc","YPC"],["rtd","Rush TD"],["rec","Rec"],["cyd","Rec yds"],["scr","Scrimmage share"],["ctot","Career yds"]],
+WR:[["fr","Fantasy rank"],["cons","NFL rank"],["name","Player"],["kp","Kiper"],["cls","Class"],["htwt","Ht / Wt"],["yr","Season"],["rec","Rec"],["cyd","Rec yds"],["ypr","YPR"],["ctd","Rec TD"],["ysh","Yds share"],["tsh","TD share"],["dom","Dominator"],["ctot","Career rec yds"]]};
 COL.TE=COL.WR;
-var TIP={cons:"Consensus overall big-board rank",kp:"Mel Kiper Jr. position rank (overall top-25 rank in parentheses)",share:"WR/TE: dominator rating; RB: scrimmage share",ypg:"Yards per team game, latest season",ctot:"All seasons since 2023",dom:"Average of yards share and TD share of the team's passing",scr:"Rushing + receiving yards ÷ team rushing + passing yards"};
+var TIP={fr:"Order among these fantasy prospects (by NFL rank; unranked prospects follow, by Kiper position rank). On a position tab, numbering restarts within that position.",cons:"Consensus overall big-board rank across all positions, including non-fantasy positions",kp:"Mel Kiper Jr. position rank (overall top-25 rank in parentheses)",share:"WR/TE: dominator rating; RB: scrimmage share",ypg:"Yards per team game, latest season",ctot:"All seasons since 2023",dom:"Average of yards share and TD share of the team's passing",scr:"Rushing + receiving yards ÷ team rushing + passing yards"};
 var PCT={cmp:1,ysh:1,tsh:1,dom:1,scr:1,share:1};
 function f(k,v){if(v==null||v==="")return "–";if(PCT[k])return (v*100).toFixed(0)+"%";if(k=="yr")return v;if(k=="ypa"||k=="ypc"||k=="ypr"||k=="ypg")return v.toFixed(1);return typeof v=="number"?Math.round(v).toLocaleString():esc(v)}
 function render(){if(!D)return;var C=COL[pos];
 var L=D.players.filter(function(p){return pos=="ALL"||p.pos==pos}).map(function(p){var o=derive(p);o.p=p;o.cons=p.cons;o.name=p.name;return o});
+L.slice().sort(function(a,b){return (a.cons||999)-(b.cons||999)||(a.p.kpos||99)-(b.p.kpos||99)}).forEach(function(o,i){o.fr=i+1});
 L.sort(function(a,b){var V=function(o){return sk=="kp"?o.p.kpos:sk=="htwt"?o.p.ht:sk=="cls"?o.p.cls:o[sk]},x=V(a),y=V(b);if(sk=="name")return sd*String(x).localeCompare(y);if(x==null||x==="")return 1;if(y==null||y==="")return -1;return sd*(x<y?-1:x>y?1:0)});
 $("drt").tHead.innerHTML="<tr class='cols'>"+C.map(function(c){return '<th data-k="'+c[0]+'" title="'+(TIP[c[0]]||"")+'"'+(c[0]==sk?' class="s"':"")+">"+c[1]+(c[0]==sk?(sd>0?" ▲":" ▼"):"")+"</th>"}).join("")+"</tr>";
 var have=D.players.some(function(p){return p.seasons&&p.seasons.length});
 $("drt").tBodies[0].innerHTML=L.map(function(o){var p=o.p;return "<tr>"+C.map(function(c){var k=c[0];
 if(k=="name")return '<td class="nmc"><span class="nm">'+esc(p.name)+'</span> <span class="pos '+p.pos+'">'+p.pos+'</span><span class="sch">'+esc(p.school)+(o.team&&o.team!=p.school?" · stats at "+esc(o.team):"")+"</span></td>";
-if(k=="cons")return "<td>"+(p.cons||"–")+"</td>";
-if(!o.yr&&C.indexOf(c)==5)return '<td class="miss" colspan="'+(C.length-5)+'">'+(have?"No college stats found yet":"College stats appear once the CollegeFootballData key is added")+"</td>";
-if(!o.yr&&C.indexOf(c)>5)return "";
+if(k=="cons")return "<td>"+(p.cons||"–")+"</td>";if(k=="fr")return "<td><b>"+o.fr+"</b></td>";
+if(!o.yr&&C.indexOf(c)==6)return '<td class="miss" colspan="'+(C.length-6)+'">'+(have?"No college stats found yet":"College stats appear once the CollegeFootballData key is added")+"</td>";
+if(!o.yr&&C.indexOf(c)>6)return "";
 return "<td>"+f(k,o[k])+"</td>"}).join("")+"</tr>"}).join("");
 $("drinfo").textContent=L.length+" prospects"+(D.updated?" · stats updated "+D.updated:"");
 $("drsrc").innerHTML="Rankings: "+D.sources.map(function(s){return '<a href="'+esc(s.url)+'" target="_blank" rel="noopener">'+esc(s.name)+"</a> ("+esc(s.as_of)+")"}).join("; ")+(D.stats_source?". College stats: CollegeFootballData.com.":".")}
 $("drpos").innerHTML=["ALL","QB","RB","WR","TE"].map(function(p){return '<button data-p="'+p+'"'+(p=="ALL"?' class="on"':"")+">"+p+"</button>"}).join("");
-$("drpos").onclick=function(e){var p=e.target.getAttribute("data-p");if(!p)return;pos=p;[].forEach.call($("drpos").children,function(b){b.className=b.getAttribute("data-p")==p?"on":""});if(!COL[pos].some(function(c){return c[0]==sk})){sk="cons";sd=1}render()};
-$("drt").tHead.onclick=function(e){var k=e.target.closest("th")&&e.target.closest("th").getAttribute("data-k");if(!k)return;sd=sk==k?-sd:(k=="cons"||k=="kp"||k=="name"?1:-1);sk=k;render()};
+$("drpos").onclick=function(e){var p=e.target.getAttribute("data-p");if(!p)return;pos=p;[].forEach.call($("drpos").children,function(b){b.className=b.getAttribute("data-p")==p?"on":""});if(!COL[pos].some(function(c){return c[0]==sk})){sk="fr";sd=1}render()};
+$("drt").tHead.onclick=function(e){var k=e.target.closest("th")&&e.target.closest("th").getAttribute("data-k");if(!k)return;sd=sk==k?-sd:(k=="fr"||k=="cons"||k=="kp"||k=="name"?1:-1);sk=k;render()};
 function load(u){return fetch(u,{cache:"no-store"}).then(function(r){return r.ok?r.json():Promise.reject()})}
 load("data/draft_2027.json").catch(function(){return load("data/draft_2027_board.json")}).then(function(j){D=j;render()}).catch(function(){$("drt").tBodies[0].innerHTML='<tr><td class="miss">The prospect list did not load. Refresh to try again.</td></tr>'});
 })();
