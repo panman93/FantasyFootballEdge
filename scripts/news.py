@@ -113,6 +113,7 @@ def main():
         except ValueError:
             old = []
     seen = {i["id"] for i in old}
+    seen_t = {norm(i["title"]) for i in old}  # same story from two outlets
     new, status = [], []
     for src, url, kind in FEEDS:
         try:
@@ -133,9 +134,10 @@ def main():
             if t < cutoff:
                 continue
             iid = re.sub(r"[?#].*$", "", it["link"].strip())
-            if iid in seen:
+            if iid in seen or norm(title) in seen_t:
                 continue
             seen.add(iid)
+            seen_t.add(norm(title))
             new.append({"id": iid, "title": title, "summary": summ, "link": it["link"].strip(), "src": it["src"],
                         "time": t.strftime("%Y-%m-%dT%H:%M:%SZ"), "inj": bool(INJ.search(title + " " + summ)),
                         "players": [{"n": p["n"], "p": p["p"], "t": p["t"], "rank": p["rank"]} for p in hit[:4]]})

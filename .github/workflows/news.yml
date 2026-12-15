@@ -21,7 +21,7 @@ jobs:
 
       - name: Previous news
         run: |
-          git fetch --depth 1 origin news 2>/dev/null && git show origin/news:news.json > /tmp/prev.json || echo '{"items":[]}' > /tmp/prev.json
+          git fetch --depth 1 origin news 2>/dev/null && git show FETCH_HEAD:news.json > /tmp/prev.json || echo '{"items":[]}' > /tmp/prev.json
 
       - name: Read news feeds
         run: python3 scripts/news.py /tmp/news.json /tmp/prev.json
