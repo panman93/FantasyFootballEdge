@@ -1,7 +1,9 @@
-name: Friday injury video
+name: Injury video (Thursday and Friday)
 
 on:
   schedule:
+    # Thursday 15:00 UTC = Thursday 7 AM Pacific (standard time), before Thursday Night Football
+    - cron: "0 15 * * 4"
     # Saturday 01:00 UTC = Friday 5 PM Pacific (standard time)
     - cron: "0 1 * * 6"
   workflow_dispatch: {}
@@ -32,7 +34,7 @@ jobs:
           if git diff --cached --quiet; then
             echo "No new video."
           else
-            git commit -m "Friday injury video"
+            git commit -m "Injury video"
             git pull --rebase
             git push
           fi
