@@ -3,7 +3,8 @@ name: Pregame injury video
 on:
   schedule:
     # Every 15 minutes during the season (Sep-Feb). The first step checks the
-    # NFL schedule and only makes a video about one hour before a kickoff.
+    # NFL schedule and only makes a video about one hour before a kickoff,
+    # plus once a day at 3 PM Pacific.
     - cron: "7,22,37,52 * * 1,2,9-12 *"
   workflow_dispatch: {}
 

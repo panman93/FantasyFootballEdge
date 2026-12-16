@@ -1,4 +1,5 @@
-"""Decide whether to make the injury video now: about one hour before a kickoff.
+"""Decide whether to make the injury video now: about one hour before a kickoff,
+and once a day at 3 PM Pacific.
 
 Runs every 15 minutes from the workflow. Finds the next kickoff time in the
 nflverse schedule (times are US Eastern). If a kickoff is within the next
@@ -37,17 +38,24 @@ def main():
             continue
         if now < t <= now + LEAD:
             kickoffs.add(t)
-    if not kickoffs:
-        return output(False)
-    slot = min(kickoffs).astimezone(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%MZ")
+    slots = []
+    if kickoffs:
+        slots.append(min(kickoffs).astimezone(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%MZ"))
+    # Daily update at 3 PM Pacific. The window allows for GitHub starting scheduled runs late;
+    # the slot file makes sure it runs only once that day.
+    la = now.astimezone(ZoneInfo("America/Los_Angeles"))
+    if la.hour == 15 and la.minute < 50:
+        slots.append("daily-3pm-" + la.date().isoformat())
     try:
         done = open(SLOT_FILE).read().split()
     except FileNotFoundError:
         done = []
-    if slot in done:
-        return output(False, slot + " already done")
+    todo = [s for s in slots if s not in done]
+    if not todo:
+        return output(False, " ".join(slots) + " already done" if slots else "")
+    slot = todo[0]
     with open(SLOT_FILE, "w") as f:
-        f.write("\n".join((done + [slot])[-40:]) + "\n")
+        f.write("\n".join((done + todo)[-40:]) + "\n")
     output(True, slot)
 
 
