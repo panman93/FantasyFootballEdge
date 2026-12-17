@@ -24,7 +24,9 @@ FEEDS = [  # (source name, url, kind)
     ("RotoWire", "https://www.rotowire.com/rss/news.php?sport=NFL", "rss"),
 ]
 INJ = re.compile(r"\b(injur\w*|out for|ruled out|questionable|doubtful|IR\b|injured reserve|concussion|hamstring|ankle|knee|"
-                 r"groin|calf|shoulder|surgery|sprain|strain|torn|activated|designated to return|limited|did not practice|DNP|returns? to practice)", re.I)
+                 r"groin|calf|shoulder|surgery|sprain|strain|torn|activated|designated to return|limited|did not practice|DNP|returns? to practice|"
+                 r"sits? out|sat out|miss(es|ed)? (practice|time|the game|week)|absent|not practicing|day off|rest day|practice report|full participant|"
+                 r"game-time decision|sidelined|day-to-day|week-to-week|upgraded|downgraded|inactive|reserve list|placed on|out (vs|against|for)|status for)", re.I)
 
 
 def norm(s):

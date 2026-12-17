@@ -212,6 +212,10 @@ li.off .rkn{background:var(--alt);color:var(--mut)}li.off{opacity:.75}
 .tmc .sb.ir{background:var(--dn);color:#fff;border-color:var(--dn)}.tmc .sub td{background:var(--alt);font-size:11.5px;color:var(--mut);text-transform:uppercase;letter-spacing:.08em;padding:4px 10px}
 #tmres .tmh{margin:8px 0;padding:8px 12px;border:1px solid var(--line);border-radius:10px;background:var(--card)}
 @media (max-width:640px){.tmc td.x.c,.tmc td.x.hw,.tmc td.x.e{display:none}.tmc td{padding:6px 7px}.tmc td.d{width:38px}.tmc td.j{width:30px}#tmsel{width:100%}}
+.nwtabs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0 4px}
+.nwtabs button{padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--card);font-family:"Oswald",Impact,sans-serif;text-transform:uppercase;letter-spacing:.06em;font-weight:600;font-size:15px;color:var(--mut)}
+.nwtabs button span{display:inline-block;margin-left:6px;min-width:22px;padding:0 6px;border-radius:999px;background:var(--alt);color:var(--mut);font-family:Inter,system-ui,sans-serif;font-size:12px}
+.nwtabs button.on{background:var(--board);color:var(--yl);border-color:var(--board)}.nwtabs button.on[data-t=INJ]{box-shadow:inset 0 -3px 0 var(--dn)}.nwtabs button.on span{background:var(--yl);color:#111}
 /* ---- Pages ---- */
 #nav{position:sticky;top:0;z-index:20;background:var(--board);border-bottom:3px solid var(--yl);box-shadow:0 2px 8px rgba(0,0,0,.25)}
 #nav>div{max-width:1320px;margin:0 auto;display:flex;gap:4px;overflow-x:auto;padding:6px 12px;scrollbar-width:none}
@@ -338,6 +342,7 @@ main a{color:var(--acc);font-weight:500}
 <section class="card" id="nw">
 <h2>Breaking news</h2>
 <p class="note" id="nwinfo">News about the top 150 fantasy players, checked every 15 minutes.</p>
+<div id="nwtabs" class="nwtabs" role="tablist"></div>
 <div class="row" style="margin:10px 0"><span id="nwf" class="row seg"></span><input id="nwq" type="search" placeholder="Find a player" aria-label="Find a player" autocomplete="off"></div>
 <div id="nwnew" hidden><button type="button" id="nwshow">Show new stories</button></div>
 <div id="nwlist" aria-live="polite"><p class="note">Loading news…</p></div>
@@ -1114,22 +1119,26 @@ load("data/draft_2027.json").catch(function(){return load("data/draft_2027_board
 </script>
 <script>
 (function(){
-var URL="https://raw.githubusercontent.com/panman93/FantasyFootballEdge/news/news.json",D=null,pend=null,flt="ALL",seenIds={},first=true;
+var URL="https://raw.githubusercontent.com/panman93/FantasyFootballEdge/news/news.json",D=null,pend=null,flt="ALL",tab="INJ",seenIds={},first=true;
 function $(i){return document.getElementById(i)}
 function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
 function T(s){return " "+String(s||"").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/['’`.]/g,"").replace(/[^a-z0-9]+/g," ").trim()+" "}
 function ago(t){var m=Math.round((Date.now()-Date.parse(t))/60000);if(m<1)return "just now";if(m<60)return m+" min ago";var h=Math.round(m/60);if(h<24)return h+" hr ago";var d=Math.round(h/24);return d+" day"+(d>1?"s":"")+" ago"}
 function mine(){var t="";try{t=(localStorage.getItem("ffe_my_team")||"")+" "+(localStorage.getItem("ffe_sl_my")||"")}catch(e){}return T(t)}
 function render(){if(!D)return;var q=T($("nwq").value).trim(),my=mine(),hasMy=my.trim().length>0;
-var F=["ALL","INJ"].concat(hasMy?["MY"]:[]).concat(["QB","RB","WR","TE"]);if(flt=="MY"&&!hasMy)flt="ALL";
+var INJRX=/\b(injur\w*|out for|ruled out|questionable|doubtful|IR\b|injured reserve|concussion|hamstring|ankle|knee|groin|calf|shoulder|surgery|sprain|strain|torn|activated|designated to return|limited|did not practice|DNP|returns? to practice|sits? out|sat out|miss(es|ed)? (practice|time|the game|week)|absent|not practicing|day off|rest day|practice report|full participant|game-time decision|sidelined|day-to-day|week-to-week|upgraded|downgraded|inactive|reserve list|placed on|out (vs|against|for)|status for)/i;
+D.items.forEach(function(i){if(!i.inj&&INJRX.test(i.title+" "+(i.summary||"")))i.inj=true});
+var nI=D.items.filter(function(i){return i.inj}).length,nG=D.items.length-nI;
+$("nwtabs").innerHTML='<button role="tab" data-t="INJ" aria-selected="'+(tab=="INJ")+'"'+(tab=="INJ"?' class="on"':"")+'>Injury news <span>'+nI+'</span></button><button role="tab" data-t="GEN" aria-selected="'+(tab=="GEN")+'"'+(tab=="GEN"?' class="on"':"")+'>General news <span>'+nG+'</span></button>';
+var F=["ALL"].concat(hasMy?["MY"]:[]).concat(["QB","RB","WR","TE"]);if(flt=="MY"&&!hasMy)flt="ALL";if(flt=="INJ")flt="ALL";
 $("nwf").innerHTML=F.map(function(k){return '<button data-f="'+k+'"'+(k==flt?' class="on"':"")+">"+({ALL:"All",INJ:"Injuries",MY:"My team"}[k]||k)+"</button>"}).join("");
-var L=D.items.filter(function(i){if(flt=="INJ"&&!i.inj)return false;if(flt=="MY"&&!i.players.some(function(p){return my.indexOf(T(p.n).replace(/ (jr|sr|ii|iii|iv|v) $/," "))>-1}))return false;
+var L=D.items.filter(function(i){if(tab=="INJ"?!i.inj:i.inj)return false;if(flt=="MY"&&!i.players.some(function(p){return my.indexOf(T(p.n).replace(/ (jr|sr|ii|iii|iv|v) $/," "))>-1}))return false;
 if(["QB","RB","WR","TE"].indexOf(flt)>-1&&!i.players.some(function(p){return p.p==flt}))return false;
 if(q&&!i.players.some(function(p){return T(p.n).indexOf(" "+q)>-1})&&T(i.title).indexOf(" "+q)<0)return false;return true});
 $("nwlist").innerHTML=L.length?L.slice(0,150).map(function(i){var fresh=!first&&!seenIds[i.id];return '<article class="nwi'+(i.inj?" hurt":"")+(fresh?" fresh":"")+'"><div class="nwm">'+(i.inj?'<span class="ib">Injury</span>':"")+"<span>"+esc(ago(i.time))+"</span><span>· "+esc(i.src)+"</span></div>"+
 '<h3><a href="'+esc(i.link)+'" target="_blank" rel="noopener">'+esc(i.title)+"</a></h3>"+(i.summary&&i.summary!=i.title?"<p>"+esc(i.summary)+"</p>":"")+
 '<div class="nwp">'+i.players.map(function(p){var m=hasMy&&my.indexOf(T(p.n).replace(/ (jr|sr|ii|iii|iv|v) $/," "))>-1;return '<span class="'+(m?"mine":"")+'"><b>'+esc(p.n)+"</b> "+p.p+" "+esc(p.t)+" · #"+p.rank+"</span>"}).join("")+"</div></article>"}).join(""):
-'<p class="note">No stories match. News covers the last 4 days.</p>';
+'<p class="note">No '+(tab=="INJ"?"injury":"general")+' stories match. News covers the last 4 days.</p>';
 D.items.forEach(function(i){seenIds[i.id]=1});first=false;
 var ok=D.sources.filter(function(s){return s.ok}).map(function(s){return s.src}).filter(function(x,i,a){return a.indexOf(x)==i}),bad=D.sources.filter(function(s){return !s.ok}).map(function(s){return s.src});
 $("nwinfo").textContent="News about the top "+D.players+" fantasy players (by PPR points this season), checked every 15 minutes. Last checked "+ago(D.updated)+". "+D.items.length+" stories from the last 4 days.";
@@ -1140,6 +1149,7 @@ var n=j.items.filter(function(i){return !seenIds[i.id]}).length;if(!n){D=j;rende
 if(!D)$("nwlist").innerHTML='<p class="note">News isn’t available yet. It appears after the first 15-minute check runs; try again shortly.</p>'})}
 $("nwshow").onclick=function(){if(pend){D=pend;pend=null}$("nwnew").hidden=true;render();scrollTo({top:$("nw").offsetTop-70,behavior:"smooth"})};
 $("nwf").onclick=function(e){var f=e.target.getAttribute("data-f");if(!f)return;flt=f;render()};
+$("nwtabs").onclick=function(e){var b=e.target.closest("button"),t=b&&b.getAttribute("data-t");if(!t)return;tab=t;render()};
 $("nwq").addEventListener("input",render);
 refresh();setInterval(function(){if(!document.hidden)refresh()},5*60000);
 document.addEventListener("visibilitychange",function(){if(!document.hidden)refresh()});
