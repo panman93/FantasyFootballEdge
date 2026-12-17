@@ -199,6 +199,19 @@ li.off .rkn{background:var(--alt);color:var(--mut)}li.off{opacity:.75}
 .bhs b{display:block;font-family:"Oswald",Impact,sans-serif;font-size:30px;line-height:1.1}.bhs small{color:var(--mut)}
 #bhres table{width:100%;font-size:13px;margin-top:6px}#bhres td,#bhres th{padding:4px 8px;text-align:right}#bhres td:first-child,#bhres th:first-child{text-align:left}
 #bhres .w{color:var(--up);font-weight:600}#bhres .l{color:var(--dn)}.bheq{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12.5px;background:var(--alt);border-radius:8px;padding:8px 10px;overflow-x:auto}
+#tm h2{font-family:"Oswald","Arial Narrow",Impact,sans-serif;text-transform:uppercase;letter-spacing:.03em;font-size:22px;margin:0 0 4px}
+#tmsel{min-width:220px;font-weight:600}#tmq{flex:1;min-width:180px}
+.tmg{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(520px,100%),1fr));gap:12px}
+.tmc{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--card)}
+.tmc h3{margin:0;padding:8px 12px;background:var(--board);color:var(--yl);font-family:"Oswald",Impact,sans-serif;letter-spacing:.1em;font-size:14px;text-transform:uppercase}
+.tmc table{width:100%;border-collapse:collapse;font-size:13.5px}.tmc td{padding:6px 10px;border:0;border-top:1px solid var(--line);white-space:nowrap;text-align:left;position:static;background:none}
+.tmc tr.hd td{font-size:11px;color:var(--mut);text-transform:uppercase;letter-spacing:.06em;padding:4px 10px;border-top:0}
+.tmc td.nm{white-space:normal;font-weight:600}.tmc td.d{color:var(--mut);font-family:"Oswald",Impact,sans-serif;width:44px}.tmc td.j{color:var(--mut);width:34px}
+.tmc td.x{color:var(--mut);font-size:12.5px}.tmc td.f{text-align:right;font-variant-numeric:tabular-nums}.tmc tr.res td{opacity:.7}
+.tmc .sb{display:inline-block;margin-left:6px;font-size:11px;font-weight:600;border-radius:999px;padding:1px 7px;background:var(--alt);color:var(--mut);border:1px solid var(--line)}
+.tmc .sb.ir{background:var(--dn);color:#fff;border-color:var(--dn)}.tmc .sub td{background:var(--alt);font-size:11.5px;color:var(--mut);text-transform:uppercase;letter-spacing:.08em;padding:4px 10px}
+#tmres .tmh{margin:8px 0;padding:8px 12px;border:1px solid var(--line);border-radius:10px;background:var(--card)}
+@media (max-width:640px){.tmc td.x.c,.tmc td.x.hw,.tmc td.x.e{display:none}.tmc td{padding:6px 7px}.tmc td.d{width:38px}.tmc td.j{width:30px}#tmsel{width:100%}}
 /* ---- Pages ---- */
 #nav{position:sticky;top:0;z-index:20;background:var(--board);border-bottom:3px solid var(--yl);box-shadow:0 2px 8px rgba(0,0,0,.25)}
 #nav>div{max-width:1320px;margin:0 auto;display:flex;gap:4px;overflow-x:auto;padding:6px 12px;scrollbar-width:none}
@@ -270,7 +283,7 @@ main a{color:var(--acc);font-weight:500}
 <p class="sub">Usage, efficiency and consistency metrics, refreshed automatically after each game week. Data from <a href="https://github.com/nflverse/nflverse-data">nflverse</a> (CC BY 4.0).</p>
 </div></header>
 <nav id="nav" aria-label="Pages"><div>
-<a href="#start" data-pg="start">Start/Sit</a><a href="#players" data-pg="players">Players</a><a href="#waivers" data-pg="waivers">Waivers</a><a href="#news" data-pg="news">News</a><a href="#metrics" data-pg="metrics">Metrics</a><a href="#draft" data-pg="draft">Draft</a><a href="#weather" data-pg="weather">Weather</a><a href="#video" data-pg="video">Video</a><a href="#about" data-pg="about">About</a>
+<a href="#start" data-pg="start">Start/Sit</a><a href="#players" data-pg="players">Players</a><a href="#teams" data-pg="teams">Teams</a><a href="#waivers" data-pg="waivers">Waivers</a><a href="#news" data-pg="news">News</a><a href="#metrics" data-pg="metrics">Metrics</a><a href="#draft" data-pg="draft">Draft</a><a href="#weather" data-pg="weather">Weather</a><a href="#video" data-pg="video">Video</a><a href="#about" data-pg="about">About</a>
 </div></nav>
 <main>
 <section class="pg" data-pg="start">
@@ -293,6 +306,15 @@ main a{color:var(--acc);font-weight:500}
 </section>
 
 <p class="card note vnone">This week’s injury video isn’t ready yet. The injury list is checked every day at 3 PM Pacific and about one hour before each kickoff time.</p>
+</section>
+<section class="pg" data-pg="teams">
+<section class="card" id="tm">
+<h2>Team rosters</h2>
+<p class="note" id="tminfo">Every NFL roster by position, in depth chart order. Updated daily.</p>
+<div class="row" style="margin:10px 0"><select id="tmsel" aria-label="Team"></select><input id="tmq" type="search" placeholder="Find a player on any team" aria-label="Find a player" autocomplete="off"><label class="row" style="gap:6px;font-size:14px"><input type="checkbox" id="tmall" checked> Practice squad and reserve</label></div>
+<div id="tmout"><p class="note">Loading rosters…</p></div>
+<p class="note">Rosters and depth charts from nflverse (CC BY 4.0). Depth order comes from each team’s published depth chart and can lag behind real changes; check news for late moves. Fantasy PPG is this season’s points per game (full PPR; kickers ESPN standard; IDP balanced; offensive linemen have none).</p>
+</section>
 </section>
 <section class="pg" data-pg="waivers">
 <section class="card" id="wv">
@@ -960,6 +982,31 @@ $("wvmy").addEventListener("input",function(){if(src=="sleeper"&&SL.rosters)retu
 window.wvRun=run;
 var tries=0,iv=setInterval(function(){if((rows.length&&games)||++tries>60){clearInterval(iv);var u=ld("ffe_sl_user");if(u){$("slu").value=u;sConnect()}else if($("wvin").value.trim())run()}},500);
 })();
+
+(function(){var R=null,NAMES={ARI:"Arizona Cardinals",ATL:"Atlanta Falcons",BAL:"Baltimore Ravens",BUF:"Buffalo Bills",CAR:"Carolina Panthers",CHI:"Chicago Bears",CIN:"Cincinnati Bengals",CLE:"Cleveland Browns",DAL:"Dallas Cowboys",DEN:"Denver Broncos",DET:"Detroit Lions",GB:"Green Bay Packers",HOU:"Houston Texans",IND:"Indianapolis Colts",JAX:"Jacksonville Jaguars",KC:"Kansas City Chiefs",LA:"Los Angeles Rams",LAC:"Los Angeles Chargers",LV:"Las Vegas Raiders",MIA:"Miami Dolphins",MIN:"Minnesota Vikings",NE:"New England Patriots",NO:"New Orleans Saints",NYG:"New York Giants",NYJ:"New York Jets",PHI:"Philadelphia Eagles",PIT:"Pittsburgh Steelers",SEA:"Seattle Seahawks",SF:"San Francisco 49ers",TB:"Tampa Bay Buccaneers",TEN:"Tennessee Titans",WAS:"Washington Commanders"};
+var GR=[["QB","Quarterbacks"],["RB","Running backs"],["WR","Wide receivers"],["TE","Tight ends"],["OL","Offensive line"],["DL","Defensive line"],["LB","Linebackers"],["DB","Defensive backs"],["ST","Specialists"]];
+function T(s){return String(s||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/['’`.]/g,"").replace(/[^a-z0-9]+/g," ").trim()}
+var PPG=null;function ppgMap(){if(PPG)return PPG;PPG={};var S=R?R.season:0;[rows,krows,irows].forEach(function(L){var t={};(L||[]).forEach(function(r){if(r.s!==S||r.reg===false||!r.id)return;var o=t[r.id]||(t[r.id]=[0,0]);o[0]+=r.pt;o[1]++});Object.keys(t).forEach(function(id){if(!(id in PPG))PPG[id]=t[id][0]/t[id][1]})});return PPG}
+function ht(h){h=+h;return h?Math.floor(h/12)+"′"+(h%12)+"″":""}
+function rowHtml(p,showTeam){var st=p[4],act=st=="Active",ir=/reserve|IR|PUP|injury|illness/i.test(st),f=ppgMap()[p[12]];
+return '<tr class="'+(act?"":"res")+'"><td class="d">'+(p[5]?esc(p[5])+(p[6]||""):"")+'</td><td class="j">'+(p[3]?"#"+esc(p[3]):"")+'</td><td class="nm">'+esc(p[0])+(showTeam?' <span class="sb">'+esc(showTeam)+"</span>":"")+(act?"":' <span class="sb'+(ir?" ir":"")+'">'+esc(st)+"</span>")+(p[2]&&p[2]!=p[1]?' <span class="sb">'+esc(p[2])+"</span>":"")+'</td><td class="x hw">'+ht(p[7])+(p[8]?" "+esc(p[8]):"")+'</td><td class="x">'+(p[9]!=null?p[9]+" yrs":"")+'</td><td class="x e">'+(p[10]==="0"||p[10]===0?"Rookie":p[10]?esc(p[10])+" exp":"")+'</td><td class="x c">'+esc(p[11])+'</td><td class="f">'+(f!=null?f.toFixed(1):"")+"</td></tr>"}
+function sortP(a,b){var ac=a[4]=="Active"?0:a[4]=="Practice squad"?2:1,bc=b[4]=="Active"?0:b[4]=="Practice squad"?2:1;if(ac!=bc)return ac-bc;var ar=a[6]||99,br=b[6]||99;if(ar!=br)return ar-br;return a[0].localeCompare(b[0])}
+function draw(){if(!R)return;var q=T($("tmq").value),all=$("tmall").checked,out=$("tmout");
+if(q){var hits=[];Object.keys(R.teams).forEach(function(t){R.teams[t].forEach(function(p){if((" "+T(p[0])).indexOf(" "+q)>-1)hits.push([t,p])})});
+out.innerHTML=hits.length?'<div class="tmc"><h3>Players matching “'+esc($("tmq").value)+'”</h3><table><tr class="hd"><td>Depth</td><td></td><td>Player</td><td class="x hw">Size</td><td class="x">Age</td><td class="x e">Exp</td><td class="x c">College</td><td class="f">PPG</td></tr>'+hits.slice(0,60).map(function(h){return rowHtml(h[1],h[0])}).join("")+"</table></div>":'<p class="note">No player on any roster matches that name.</p>';return}
+var t=$("tmsel").value,L=R.teams[t]||[];
+out.innerHTML='<div class="tmg">'+GR.map(function(g){var ps=L.filter(function(p){return p[1]==g[0]&&(all||p[4]=="Active")}).sort(sortP);if(!ps.length)return "";
+var act=ps.filter(function(p){return p[4]=="Active"}),res=ps.filter(function(p){return p[4]!="Active"&&p[4]!="Practice squad"}),ps2=ps.filter(function(p){return p[4]=="Practice squad"});
+return '<div class="tmc"><h3>'+g[1]+" · "+act.length+'</h3><table><tr class="hd"><td>Depth</td><td></td><td>Player</td><td class="x hw">Size</td><td class="x">Age</td><td class="x e">Exp</td><td class="x c">College</td><td class="f" title="Fantasy points per game this season">PPG</td></tr>'+act.map(function(p){return rowHtml(p)}).join("")+(res.length?'<tr class="sub"><td colspan="8">Reserve</td></tr>'+res.map(function(p){return rowHtml(p)}).join(""):"")+(ps2.length?'<tr class="sub"><td colspan="8">Practice squad</td></tr>'+ps2.map(function(p){return rowHtml(p)}).join(""):"")+"</table></div>"}).join("")+"</div>";
+try{localStorage.setItem("ffe_team",t)}catch(e){}}
+var started=false;function start(){if(started)return;started=true;fetch("data/rosters.json",{cache:"no-store"}).then(function(r){return r.json()}).then(function(j){R=j;
+var ts=Object.keys(R.teams).sort(function(a,b){return (NAMES[a]||a).localeCompare(NAMES[b]||b)}),keep="";try{keep=localStorage.getItem("ffe_team")||""}catch(e){}
+$("tmsel").innerHTML=ts.map(function(t){return '<option value="'+t+'">'+esc(NAMES[t]||t)+"</option>"}).join("");if(keep&&R.teams[keep])$("tmsel").value=keep;
+var d=new Date(R.depth_as_of||R.updated);$("tminfo").textContent="Every NFL roster by position, in depth chart order. Updated daily; depth charts as of "+d.toLocaleDateString(undefined,{month:"short",day:"numeric"})+".";
+var wait=0,iv=setInterval(function(){if(rows.length||++wait>40){clearInterval(iv);PPG=null;draw()}},300);draw()}).catch(function(){$("tmout").innerHTML='<p class="note">Rosters didn’t load. Refresh to try again.</p>'})}
+$("tmsel").onchange=draw;$("tmall").onchange=draw;$("tmq").addEventListener("input",draw);
+function check(){if(location.hash=="#teams")start()}addEventListener("hashchange",check);check();
+})();
 function seasonNames(){var S=+$("season").value,seen={};if(posF=="DST"){var tm={};dstWeeks(S).forEach(function(r){tm[r.t]=1});return Object.keys(tm).sort().map(function(t){return {n:t+" D/ST",tag:"D/ST"}})}(posF=="K"?krows:posF=="IDP"?irows:rows).forEach(function(r){if(r.s!==S)return;var o=seen[r.n];if(!o||r.w>=o.w)seen[r.n]={n:r.n,w:r.w,tag:(r.p||"")+" "+(r.t||"")}});
 return Object.keys(seen).sort().map(function(n){return seen[n]})}
 function qSync(){$("qx").hidden=!$("q").value}
@@ -1005,11 +1052,11 @@ if(t.length<200)return;rows=[];imp(t);$("msg").textContent="Loaded the latest da
 })();
 </script>
 <script>
-(function(){var P=["start","players","waivers","news","metrics","draft","weather","video","about"];
+(function(){var P=["start","players","teams","waivers","news","metrics","draft","weather","video","about"];
 function go(){var h=location.hash.slice(1);if(P.indexOf(h)<0)h="start";
 document.querySelectorAll("main>.pg").forEach(function(x){x.classList.toggle("cur",x.dataset.pg==h)});
 document.querySelectorAll("#nav a").forEach(function(a){var on=a.dataset.pg==h;a.classList.toggle("on",on);if(on)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current")});
-var t={start:"Start/Sit",players:"Players",weather:"Weather",video:"Injury Video",about:"About",metrics:"Metrics",draft:"2027 Draft",waivers:"Waivers",news:"Breaking News"}[h];document.title=t+" · FF Edge";}
+var t={start:"Start/Sit",players:"Players",weather:"Weather",video:"Injury Video",about:"About",metrics:"Metrics",draft:"2027 Draft",waivers:"Waivers",news:"Breaking News",teams:"Team Rosters"}[h];document.title=t+" · FF Edge";}
 addEventListener("hashchange",function(){go();scrollTo(0,0)});go();})();
 </script>
 <script>
