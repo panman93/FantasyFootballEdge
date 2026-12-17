@@ -13,8 +13,11 @@ GAMES = "https://raw.githubusercontent.com/nflverse/nfldata/master/data/games.cs
 W, H, PER_SLIDE, SECONDS, TOP = 720, 900, 4, 6, 75
 IR_TOP = 150  # new injured reserve moves are reported further down the list
 GREEN, INK, MUTED, WHITE = "#0f3d29", "#14211a", "#5d6a62", "#ffffff"
-COLORS = {"Out": "#b3382c", "Doubtful": "#c2571a", "Questionable": "#8a5a00", "Injured reserve": "#7c1f18"}
-ORDER = ["Out", "Doubtful", "Questionable", "Injured reserve"]
+COLORS = {"Out": "#b3382c", "Doubtful": "#c2571a", "Questionable": "#8a5a00", "Did not practice": "#6b4a9a",
+          "Limited in practice": "#3d6a9e", "Injured reserve": "#7c1f18"}
+ORDER = ["Out", "Doubtful", "Questionable", "Did not practice", "Limited in practice", "Injured reserve"]
+GAME = ("Out", "Doubtful", "Questionable")
+PRACTICE = {"Did Not Participate In Practice": "Did not practice", "Limited Participation in Practice": "Limited in practice"}
 
 
 MODEL_URL = "https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0/"
@@ -116,8 +119,16 @@ def main():
 
     status = {}
     for r in get(NFLVERSE + f"injuries/injuries_{season}.csv"):
-        if r["week"] == week and r["game_type"] == "REG" and r["report_status"] in ORDER:
+        if r["week"] != week or r["game_type"] != "REG":
+            continue
+        if r["report_status"] in GAME:
             status[r["gsis_id"]] = (r["report_status"], r["report_primary_injury"])
+        elif r.get("practice_status") in PRACTICE:
+            # No game status yet (usually Wednesday-Friday): report practice participation instead.
+            why = r.get("practice_primary_injury") or r.get("report_primary_injury") or ""
+            if "not injury related" in why.lower():
+                continue  # rest days aren't injuries
+            status[r["gsis_id"]] = (PRACTICE[r["practice_status"]], why)
     # Injured reserve: announce only players who moved there in the past week.
     codes = ("R01", "R40", "R48")
     history = collections.defaultdict(dict)
@@ -137,7 +148,7 @@ def main():
 
     listed = sorted((p for i, p in enumerate(ranked[:IR_TOP])
                      if p in status and (i < TOP or status[p][0] == "Injured reserve")),
-                    key=lambda p: (status[p][0] == "Injured reserve", -ppg[p]))
+                    key=lambda p: (ORDER.index(status[p][0]), -ppg[p]))
     date = f"{today:%B} {today.day}, {today.year}"
     # Skip a new video when nothing changed since the last one (keeps the repository small).
     sig = hashlib.sha256(json.dumps([week, [(p, status[p][0], status[p][1]) for p in listed]]).encode()).hexdigest()[:16]
@@ -157,7 +168,7 @@ def main():
     draw.text((36, 250), "Top fantasy scorers", font=font(44, True), fill=INK)
     counts = collections.Counter(status[p][0] for p in listed)
     for i, name in enumerate(ORDER):
-        draw.text((36, 350 + i * 70), ("New to injured reserve" if name == "Injured reserve" else name) + f": {counts[name]}", font=font(36, True), fill=COLORS[name])
+        draw.text((36, 300 + i * 62), ("New to injured reserve" if name == "Injured reserve" else name) + f": {counts[name]}", font=font(34, True), fill=COLORS[name])
     draw.text((36, 700), f"Top {len(top)} in PPR points per game; IR moves, top {IR_TOP}", font=font(24), fill=MUTED)
     draw.text((36, 740), "Data: nflverse (CC BY 4.0)", font=font(24), fill=MUTED)
     slides.append(image)
@@ -177,6 +188,7 @@ def main():
             draw.text((56, y + 66), f"{pos} · {team} · {ppg[pid]:.1f} PPG", font=font(25), fill=MUTED)
             line = state + (f" · {part}" if part else "")
             said = {"Out": "is out", "Doubtful": "is doubtful", "Questionable": "is questionable",
+                    "Did not practice": "did not practice", "Limited in practice": "was limited in practice",
                     "Injured reserve": "is on injured reserve"}[state]
             lines.append(f"{name}, {TEAMS.get(team, team)} {POSITIONS[pos]}, {said}.")
             draw.text((56, y + 106), line, font=fit(draw, line, 28, W - 110, True), fill=COLORS[state])
