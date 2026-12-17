@@ -118,7 +118,11 @@ def main():
     top = ranked[:TOP]
 
     status = {}
+    last_injury = {}  # most recent injury named for each player this season (for the IR section)
     for r in get(NFLVERSE + f"injuries/injuries_{season}.csv"):
+        why = r.get("report_primary_injury") or r.get("practice_primary_injury") or ""
+        if why and "not injury related" not in why.lower():
+            last_injury[r["gsis_id"]] = why
         if r["week"] != week or r["game_type"] != "REG":
             continue
         if r["report_status"] in GAME:
@@ -137,21 +141,30 @@ def main():
             history[r["gsis_id"]][int(r["week"])] = r["status_description_abbr"] in codes
     # The newest roster week available, up to the upcoming game week.
     current = min(int(week), max(w for weeks in history.values() for w in weeks))
+    held = {}  # players who were already on injured reserve: their own section, with the week they went on
     for pid, weeks in history.items():
         if not any(weeks.values()):
             continue
         before = [w for w in weeks if w < current]
         if weeks.get(current) and before and not weeks[max(before)]:
-            status[pid] = ("Injured reserve", status.get(pid, ("", ""))[1])
+            status[pid] = ("Injured reserve", status.get(pid, ("", ""))[1] or last_injury.get(pid, ""))
         elif weeks[max(weeks)]:
-            status.pop(pid, None)  # already on injured reserve: old news
+            status.pop(pid, None)
+            since = max(weeks)
+            for w in sorted(weeks, reverse=True):  # walk back through the current stint (weeks can be missing)
+                if not weeks[w]:
+                    break
+                since = w
+            held[pid] = (since, last_injury.get(pid, ""))
 
     listed = sorted((p for i, p in enumerate(ranked[:IR_TOP])
                      if p in status and (i < TOP or status[p][0] == "Injured reserve")),
                     key=lambda p: (ORDER.index(status[p][0]), -ppg[p]))
+    still = sorted((p for p in ranked[:IR_TOP] if p in held), key=lambda p: -ppg[p])
     date = f"{today:%B} {today.day}, {today.year}"
     # Skip a new video when nothing changed since the last one (keeps the repository small).
-    sig = hashlib.sha256(json.dumps([week, [(p, status[p][0], status[p][1]) for p in listed]]).encode()).hexdigest()[:16]
+    sig = hashlib.sha256(json.dumps([week, [(p, status[p][0], status[p][1]) for p in listed],
+                                     [(p, held[p][0]) for p in still]]).encode()).hexdigest()[:16]
     try:
         prev = json.load(open("data/injury_video.json"))
     except (OSError, ValueError):
@@ -165,15 +178,17 @@ def main():
     slides, scripts = [], []
 
     image, draw = slide(f"Week {week} injury update", date)
-    draw.text((36, 250), "Top fantasy scorers", font=font(44, True), fill=INK)
+    draw.text((36, 200), "Top fantasy scorers", font=font(44, True), fill=INK)
     counts = collections.Counter(status[p][0] for p in listed)
     for i, name in enumerate(ORDER):
-        draw.text((36, 300 + i * 62), ("New to injured reserve" if name == "Injured reserve" else name) + f": {counts[name]}", font=font(34, True), fill=COLORS[name])
+        draw.text((36, 290 + i * 56), ("New to injured reserve" if name == "Injured reserve" else name) + f": {counts[name]}", font=font(32, True), fill=COLORS[name])
+    draw.text((36, 290 + len(ORDER) * 56), f"Still on injured reserve: {len(still)}", font=font(32, True), fill=MUTED)
     draw.text((36, 700), f"Top {len(top)} in PPR points per game; IR moves, top {IR_TOP}", font=font(24), fill=MUTED)
     draw.text((36, 740), "Data: nflverse (CC BY 4.0)", font=font(24), fill=MUTED)
     slides.append(image)
     scripts.append(f"Here is your week {week} injury update for the top fantasy scorers. "
-                   f"{len(listed)} players to know about.")
+                   f"{len(listed)} players to know about"
+                   + (f", plus {len(still)} still on injured reserve." if still else "."))
 
     for start in range(0, len(listed), PER_SLIDE):
         image, draw = slide(f"Week {week} injury update", date)
@@ -194,6 +209,25 @@ def main():
             draw.text((56, y + 106), line, font=fit(draw, line, 28, W - 110, True), fill=COLORS[state])
         slides.append(image)
         scripts.append(" ".join(lines))
+
+    # Separate section: players who were already on injured reserve before this week.
+    IR_PER = 7
+    for start in range(0, len(still), IR_PER):
+        image, draw = slide("Still on injured reserve", f"Week {week} · {date}")
+        names = []
+        for i, pid in enumerate(still[start:start + IR_PER]):
+            y = 180 + i * 100
+            name, pos, team = info[pid]
+            since, part = held[pid]
+            draw.rounded_rectangle([24, y, W - 24, y + 88], radius=14, fill=WHITE)
+            draw.rectangle([24, y + 12, 32, y + 76], fill=COLORS["Injured reserve"])
+            draw.text((50, y + 8), name, font=fit(draw, name, 32, W - 100, True), fill=INK)
+            detail = f"{pos} · {team} · {ppg[pid]:.1f} PPG · since Wk {since}" + (f" · {part}" if part else "")
+            draw.text((50, y + 50), detail, font=fit(draw, detail, 23, W - 100), fill=MUTED)
+            names.append(f"{name}, {TEAMS.get(team, team)} {POSITIONS[pos]}")
+        slides.append(image)
+        lead = "Still on injured reserve: " if start == 0 else "Also on injured reserve: "
+        scripts.append(lead + "; ".join(names) + ".")
 
     image, draw = slide("Before kickoff", "Statuses can change after this video")
     for i, line in enumerate(["Inactive lists come out", "about 90 minutes before", "each game.",
