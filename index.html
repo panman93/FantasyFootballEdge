@@ -267,6 +267,13 @@ tbody tr:nth-child(even) td{background:var(--card)}
 tbody tr:hover td{background:var(--acc2)}
 .pos{margin-left:8px;padding:1px 6px;border-radius:999px;font-size:10.5px;background:color-mix(in srgb,var(--c) 14%,transparent)}
 .inj{border-radius:999px;padding:0 6px}
+#posb .injb:not(.on){color:var(--dn)}
+#injf{gap:6px;margin:0 0 10px;flex-wrap:wrap}#injf button{border:1px solid var(--line);background:var(--card);color:var(--mut);border-radius:999px;padding:4px 12px;font-weight:600;font-size:13px}#injf button.on{background:var(--ink);color:var(--card);border-color:var(--ink)}#injf .sp{width:100%;height:0}
+.ijg h3{margin:16px 0 6px;font-size:15px;display:flex;gap:8px;align-items:center}.ijg h3 i{font-style:normal;font-weight:600;color:var(--mut);font-size:13px}
+.ijc{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:8px}
+.ijp{background:var(--card);border:1px solid var(--line);border-left:5px solid var(--sc);border-radius:10px;padding:9px 12px}
+.ijp .a{display:flex;justify-content:space-between;gap:8px;align-items:baseline}.ijp b{font-size:15px}.ijp .pp{font-weight:700;font-size:13px;white-space:nowrap}
+.ijp .m{color:var(--mut);font-size:12.5px;margin-top:2px}.ijp .s{color:var(--sc);font-weight:700;font-size:13px;margin-top:4px}
 #wx li{border:1px solid var(--line);border-left:3px solid var(--acc);border-radius:12px;padding:10px 12px;background:var(--alt)}
 #mx h3,#ab h3{border-radius:999px;padding:4px 12px;font-size:12px}
 #mx dl>div{border-radius:12px;border-left:3px solid var(--acc);background:var(--alt)}
@@ -454,7 +461,8 @@ main a{color:var(--acc);font-weight:500}
 </div>
 </div>
 
-<p class="note" style="margin:0 0 8px">Tap a column name to sort. In <b>Weekly pts</b>, each bar is one game: <b style="color:var(--up)">green</b> = boom, <b style="color:var(--dn)">red</b> = bust, gray = in between, dashed line = average; tap a chart for each week’s score. <a href="#metrics">See what each metric means</a>.</p>
+<div id="injv" hidden><div class="row" id="injf"></div><div id="injl"></div><p class="note" id="injn"></p></div>
+<p class="note" id="pnote" style="margin:0 0 8px">Tap a column name to sort. In <b>Weekly pts</b>, each bar is one game: <b style="color:var(--up)">green</b> = boom, <b style="color:var(--dn)">red</b> = bust, gray = in between, dashed line = average; tap a chart for each week’s score. <a href="#metrics">See what each metric means</a>.</p>
 <div class="tw"><table id="t"><thead></thead><tbody></tbody></table></div>
 </section>
 <section class="pg" data-pg="about">
@@ -646,6 +654,7 @@ if(!(r.n in projMap)){all=all||rows.filter(function(x){return x.s===S});var o=in
 projMap[r.n]=o&&o.m&&!o.m.bye&&!o.sit&&!o.deep&&o.G>1&&o.m.cur-o.last<=2?[o.half,o.score]:[null,null]}
 r.proj=projMap[r.n][0];r.projf=projMap[r.n][1]})}
 function render(){
+var IJ=posF=="INJ";$("injv").hidden=!IJ;$("pnote").hidden=IJ;document.querySelector('[data-pg="players"] .tw').hidden=IJ;$("win").hidden=IJ;$("season").hidden=IJ;if(IJ){$("idpf").hidden=true;$("info").textContent="";injView();return}
 var K=posF=="K",DS=posF=="DST",ID=posF=="IDP",C=K?KCOLS:DS?DCOLS:ID?ICOLS:COLS;$("idpf").hidden=!ID;if(!C.some(function(c){return c[0]==sortK})){sortK="tot";sortD=-1}
 var d=calc();if(K)kProj(d);else if(!DS&&!ID)addProj(d);d.sort(function(a,b){var x=a[sortK],y=b[sortK];if(sortK=="n")return sortD*x.localeCompare(y);return sortD*((x==null?-1:x)-(y==null?-1:y))});
 var GRP=DS?[["",1],["Scoring",5],["Defense",5],["Consistency",4]]:ID?[["",1],["Scoring",5],["Tackles",2],["Big plays",7],["Consistency",4]]:K?[["",1],["Scoring",6],["Field goals",5],["Extra points",2],["Consistency",4]]:[["",1],["Scoring",7],["Receiving",5],["Workload",3],["Efficiency",2],["Consistency",4]],starts=DS?{tot:1,skg:1,boom:1}:ID?{tot:1,tkg:1,isk:1,boom:1}:K?{tot:1,fgg:1,xpg:1,boom:1}:{tot:1,tgg:1,cg:1,ypt:1,boom:1};
@@ -1041,8 +1050,23 @@ var ss=[];rows.forEach(function(r){if(ss.indexOf(r.s)<0)ss.push(r.s)});ss.sort(f
 var cur=$("season").value;$("season").innerHTML=ss.length?ss.map(function(s){return "<option>"+s+"</option>"}).join(""):"<option>"+new Date().getFullYear()+"</option>";
 if(cur&&ss.indexOf(+cur)>=0)$("season").value=cur;
 render();cmpInit()}
-$("posb").innerHTML=["QB","RB","WR","TE","K","DST","IDP","ALL"].map(function(p){return '<button data-p="'+p+'"'+(p=="ALL"?' class="on" title="Running backs, wide receivers and tight ends"':p=="IDP"?' title="Individual defensive players"':"")+">"+(p=="ALL"?"W/R/T":p=="DST"?"D/ST":p)+"</button>"}).join("");
+$("posb").innerHTML=["QB","RB","WR","TE","K","DST","IDP","ALL","INJ"].map(function(p){return '<button data-p="'+p+'"'+(p=="ALL"?' class="on" title="Running backs, wide receivers and tight ends"':p=="IDP"?' title="Individual defensive players"':p=="INJ"?' class="injb" title="Players who are hurt right now"':"")+">"+(p=="ALL"?"W/R/T":p=="DST"?"D/ST":p=="INJ"?"Injured":p)+"</button>"}).join("");
 (function(){var sel=document.createElement("select");sel.id="idpf";sel.hidden=true;sel.setAttribute("aria-label","IDP position");sel.innerHTML='<option value="">All IDP</option><option value="DL">DL</option><option value="LB">LB</option><option value="DB">DB</option>';$("posb").parentNode.insertBefore(sel,$("posb").nextSibling);sel.onchange=render})();
+var INJD=null,injPos="",injLoading=false,INJS=[["Out","#b3382c","Out"],["Doubtful","#c2571a","Doubtful"],["Questionable","#8a5a00","Questionable"],["Did not practice","#6b4a9a","Did not practice"],["Limited in practice","#3d6a9e","Limited in practice"],["IR, designated to return","#7c1f18","IR, designated to return"],["Injured reserve","#7c1f18","Injured reserve"],["PUP list","#7c1f18","PUP list"]];
+function injView(){
+if(!INJD){$("injl").innerHTML='<p class="note">'+(injLoading===2?"Couldn’t load the injury list. Try again later.":"Loading injuries…")+"</p>";if(!injLoading){injLoading=true;fetch("data/injury_report.json",{cache:"no-store"}).then(function(r){return r.ok?r.json():Promise.reject()}).then(function(d){INJD=d;if(posF=="INJ")injView()}).catch(function(){injLoading=2;if(posF=="INJ")injView()})}return}
+function IT(x){return String(x).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9]+/g," ")}var q=IT($("q").value).trim(),P=INJD.players;
+$("injf").innerHTML=["","QB","RB","WR","TE","K"].map(function(p){var n=P.filter(function(r){return !p||r.p==p}).length;return '<button data-ip="'+p+'"'+(p==injPos?' class="on"':"")+">"+(p||"All")+" "+n+"</button>"}).join("");
+var L=P.filter(function(r){return (!injPos||r.p==injPos)&&(!q||IT(r.n+" "+r.t).indexOf(q)>-1)}),html="";
+INJS.forEach(function(S){var G=L.filter(function(r){return r.st==S[0]});if(!G.length)return;
+html+='<div class="ijg"><h3 style="color:'+S[1]+'">'+esc(S[2])+" <i>"+G.length+"</i></h3><div class=\"ijc\">"+G.map(function(r){
+var bits=[r.p,r.t];if(r.opp)bits.push("Next: "+r.opp);
+var s=r.inj?r.inj:"";if(r.since)s=(s?s+" · ":"")+"since Week "+r.since;else if(r.pr&&r.pr!=r.st)s=(s?s+" · ":"")+r.pr;
+return '<div class="ijp" style="--sc:'+S[1]+'"><div class="a"><b>'+esc(r.n)+'</b><span class="pp">'+r.ppg.toFixed(1)+' PPG</span></div><div class="m">'+esc(bits.join(" · "))+" · "+r.g+" G</div>"+(s?'<div class="s">'+esc(s)+"</div>":"")+"</div>"}).join("")+"</div></div>"});
+$("injl").innerHTML=html||'<p class="note">No injured players match.</p>';
+$("injn").innerHTML="Week "+INJD.week+" injury list, updated "+esc(INJD.updated)+". Official game statuses come first; players without one yet show how they practiced this week (rest days aren’t counted). Players on injured reserve or the PUP list show the week they went on. Within each group, sorted by PPR points per game. Data: nflverse (CC BY 4.0).";
+}
+$("injf").onclick=function(e){var b=e.target.closest("button");if(!b)return;injPos=b.getAttribute("data-ip");injView()};
 $("posb").onclick=function(e){var p=e.target.getAttribute("data-p");if(!p)return;posF=p;[].forEach.call($("posb").children,function(b){b.className=b.getAttribute("data-p")==p?"on":""});render()};
 $("t").tHead.onclick=function(e){var k=e.target.getAttribute("data-k");if(!k)return;if(k=="sp")return;sortD=sortK==k?-sortD:(k=="n"?1:-1);sortK=k;render()};
 ["win","season"].forEach(function(i){$(i).oninput=render});

@@ -29,6 +29,10 @@ jobs:
       - name: Install video tools
         if: github.event_name != 'schedule' || steps.gate.outputs.run == 'true'
         run: pip install pillow imageio-ffmpeg kokoro-onnx==0.6.1 soundfile==0.14.0
+      - name: Injury list for the Players page
+        if: github.event_name != 'schedule' || steps.gate.outputs.run == 'true'
+        continue-on-error: true
+        run: python3 scripts/injury_report.py
       - name: Make the video
         if: github.event_name != 'schedule' || steps.gate.outputs.run == 'true'
         run: python3 scripts/injury_video.py
