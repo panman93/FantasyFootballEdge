@@ -240,6 +240,9 @@ linear-gradient(135deg,#0d4a2b 0%,#08331d 55%,#051f12 100%)}
 header::before,header::after{opacity:.35;height:7px}
 header h1{font-size:36px;font-weight:700;letter-spacing:.01em;text-shadow:none}
 header h1::before{width:44px;height:28px}
+header .hrow{display:flex;align-items:center;justify-content:space-between;gap:16px}header .htxt{min-width:0;flex:1}
+#neonball{flex:none;width:210px;height:210px;margin:-40px 10px -40px 0;position:relative;z-index:1}header .hrow:has(#neonball) h1::before{display:none}
+@media (max-width:640px){#neonball{width:132px;height:132px;margin:-20px -10px -20px -6px}}
 .sub{color:rgba(255,255,255,.78);text-shadow:none;font-size:14.5px;margin-top:8px}.sub a{color:#fff}
 #nav{background:rgba(10,15,12,.94);-webkit-backdrop-filter:saturate(160%) blur(14px);backdrop-filter:saturate(160%) blur(14px);border-bottom:1px solid rgba(255,255,255,.08);box-shadow:0 6px 20px rgba(0,0,0,.12)}
 #nav>div{gap:6px;padding:10px 16px}
@@ -289,10 +292,10 @@ main a{color:var(--acc);font-weight:500}
 </style>
 </head>
 <body>
-<header><div>
+<header><div class="hrow"><div class="htxt">
 <h1>Fantasy Football Metrics Lab</h1>
 <p class="sub">Usage, efficiency and consistency metrics, refreshed automatically after each game week. Data from <a href="https://github.com/nflverse/nflverse-data">nflverse</a> (CC BY 4.0).</p>
-</div></header>
+</div><canvas id="neonball" aria-hidden="true"></canvas></div></header>
 <nav id="nav" aria-label="Pages"><div>
 <a href="#start" data-pg="start">Start/Sit</a><a href="#players" data-pg="players">Players</a><a href="#teams" data-pg="teams">Teams</a><a href="#waivers" data-pg="waivers">Waivers</a><a href="#news" data-pg="news">News</a><a href="#metrics" data-pg="metrics">Metrics</a><a href="#draft" data-pg="draft">Draft</a><a href="#weather" data-pg="weather">Weather</a><a href="#video" data-pg="video">Video</a><a href="#about" data-pg="about">About</a>
 </div></nav>
@@ -1212,6 +1215,40 @@ $("bhw").addEventListener("input",function(e){var m=e.target.getAttribute("data-
 $("bhppg").onclick=function(){W[pos]={ppg:1};save();draw()};$("bhclr").onclick=function(){W[pos]={};save();draw()};
 var started=false;function start(){if(started)return;started=true;fetch("data/beat_house.json").then(function(r){return r.json()}).then(function(j){D=j;prep();draw()}).catch(function(){$("bhres").innerHTML='<p class="note">Past seasons didn’t load. Refresh to try again.</p>'})}
 function check(){if(location.hash=="#metrics")start()}addEventListener("hashchange",check);check();
+})();
+</script>
+<script>
+/* Neon wireframe football, rotating on all three axes (plain canvas, no libraries). */
+(function(){var c=document.getElementById("neonball");if(!c||!c.getContext)return;var x=c.getContext("2d");
+var L=1.75,R=0.82,N=48,lines=[];
+function body(u,a){var r=R*Math.pow(Math.max(0,1-u*u),0.8);return [u*L,r*Math.cos(a),r*Math.sin(a)]}
+var i,j,M=10;
+for(i=0;i<M;i++){var a=i/M*2*Math.PI,p=[];for(j=0;j<=N;j++)p.push(body(-1+2*j/N,a));lines.push({p:p,c:[34,230,255],w:0.9})}
+[-0.66,-0.56,0.56,0.66].forEach(function(u){var p=[];for(j=0;j<=N;j++)p.push(body(u,j/N*2*Math.PI));lines.push({p:p,c:[255,60,200],w:1.6})});
+[-0.3,0.3].forEach(function(u){var p=[];for(j=0;j<=N;j++)p.push(body(u,j/N*2*Math.PI));lines.push({p:p,c:[34,230,255],w:0.6})});
+var top=-Math.PI/2,seam=[];for(j=0;j<=20;j++)seam.push(body(-0.36+0.72*j/20,top));lines.push({p:seam,c:[255,214,40],w:2});
+for(i=0;i<8;i++){var u=-0.3+0.6*i/7;lines.push({p:[body(u,top-0.22),body(u,top),body(u,top+0.22)],c:[255,240,170],w:1.8})}
+var ax=0.4,ay=0.2,az=0.1,W=0,H=0,D=1,run=true,still=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;
+function size(){D=Math.min(window.devicePixelRatio||1,2);W=c.clientWidth;H=c.clientHeight;c.width=W*D;c.height=H*D}
+function frame(){
+x.setTransform(D,0,0,D,0,0);x.clearRect(0,0,W,H);
+var g=x.createRadialGradient(W/2,H/2,0,W/2,H/2,Math.min(W,H)*0.55);g.addColorStop(0,"rgba(34,230,255,.13)");g.addColorStop(1,"rgba(34,230,255,0)");x.fillStyle=g;x.fillRect(0,0,W,H);
+var sx=Math.sin(ax),cx=Math.cos(ax),sy=Math.sin(ay),cy=Math.cos(ay),sz=Math.sin(az),cz=Math.cos(az),S=Math.min(W,H)/(2*L*1.32*1.08);
+x.globalCompositeOperation="lighter";x.lineCap="round";
+lines.forEach(function(l){var q=l.p.map(function(v){var X=v[0],Y=v[1],Z=v[2],t;
+t=Y*cx-Z*sx;Z=Y*sx+Z*cx;Y=t;t=X*cy+Z*sy;Z=-X*sy+Z*cy;X=t;t=X*cz-Y*sz;Y=X*sz+Y*cz;X=t;
+var f=6/(6-Z);return [W/2+X*S*f,H/2+Y*S*f,Z]});
+for(var k=1;k<q.length;k++){var z=(q[k][2]+q[k-1][2])/2,al=0.15+0.85*Math.max(0,Math.min(1,(z+1)/2)),col=l.c.join(",");
+x.beginPath();x.moveTo(q[k-1][0],q[k-1][1]);x.lineTo(q[k][0],q[k][1]);
+x.strokeStyle="rgba("+col+","+(al*0.16)+")";x.lineWidth=l.w*4;x.stroke();
+x.strokeStyle="rgba("+col+","+al+")";x.lineWidth=l.w;x.stroke()}});
+x.globalCompositeOperation="source-over"}
+var last=0;function tick(t){if(!run)return;var dt=Math.min(0.05,(t-(last||t))/1000);last=t;ax+=dt*0.45;ay+=dt*0.8;az+=dt*0.22;frame();requestAnimationFrame(tick)}
+function go(on){if(still){frame();return}if(on&&!run){run=true;last=0;requestAnimationFrame(tick)}else if(!on)run=false}
+size();window.addEventListener("resize",function(){size();frame()});
+if(still)frame();else requestAnimationFrame(tick);
+if("IntersectionObserver" in window)new IntersectionObserver(function(e){go(e[0].isIntersecting&&!document.hidden)}).observe(c);
+document.addEventListener("visibilitychange",function(){go(!document.hidden)});
 })();
 </script>
 </body>
