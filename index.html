@@ -636,7 +636,7 @@ var KCOLS=[["n","Player"],["tot","Total"],["G","G"],["ppg","PPG"],["kproj","Proj
 var COLS=[["n","Player"],["tot","Total"],["G","G"],["ppg","PPG"],["proj","Proj (½ PPR)"],["projf","Proj (full PPR)"],["l3","L3 PPG"],["tr","Trend"],["tgg","Tgt/G"],["ts","Tgt%"],["as","AY%"],["wopr","WOPR"],["racr","RACR"],
 ["cg","Car/G"],["og","Opp/G"],["ag","Att/G"],["ypt","Y/Touch"],["epa","EPA/G"],["boom","Boom%"],["bust","Bust%"],["sd","σ"],["sp","Weekly pts"]];
 function fmt(k,v){if(v==null)return "–";
-if(k=="ts"||k=="as"||k=="boom"||k=="bust"||k=="fgp"||k=="xpp")return (v*100).toFixed(0)+"%";
+if(k=="ts"||k=="as"||k=="boom"||k=="bust"||k=="fgp"||k=="xpp")return (v*100).toFixed(0).replace(/^-0$/,"0")+"%";
 if(k=="f50"||k=="fl"||k=="dtd"||k=="iint"||k=="ff"||k=="fr"||k=="qh"||k=="pd"||k=="tfl")return v;if(k=="isk")return v%1?v.toFixed(1):v;
 if(k=="racr"||k=="wopr")return v.toFixed(2);
 if(k=="G")return v;return v.toFixed(1)}
@@ -1099,7 +1099,7 @@ function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return
 function n(x){return x==null||x===""?0:+x}
 function last(p){return p.seasons&&p.seasons.length?p.seasons[p.seasons.length-1]:null}
 function derive(p){var s=last(p),o={};
-o.cls={1:"Fr",2:"So",3:"Jr",4:"Sr",5:"Sr"}[p.cls]||"";o.htwt=p.ht?Math.floor(p.ht/12)+"′"+(p.ht%12)+"″"+(p.wt?" "+p.wt:""):"";
+o.cls=p.seasons&&p.seasons.length?p.seasons.length:"";o.htwt=p.ht?Math.floor(p.ht/12)+"′"+(p.ht%12)+"″"+(p.wt?" "+p.wt:""):"";
 o.kp=p.kpos?p.kpos+(p.kov?" ("+p.kov+")":""):null;
 var C={pyd:0,ptd:0,ryd:0,rtd:0,cyd:0,ctd:0};(p.seasons||[]).forEach(function(x){C.pyd+=n(x.pass.YDS);C.ptd+=n(x.pass.TD);C.ryd+=n(x.rush.YDS);C.rtd+=n(x.rush.TD);C.cyd+=n(x.rec.YDS);C.ctd+=n(x.rec.TD)});o.C=C;
 if(!s)return o;o.yr=s.y;o.team=s.team;var g=n(s.tg)||null;
@@ -1115,10 +1115,10 @@ o.tot=p.pos=="QB"?o.pyd:p.pos=="RB"?o.ryd+o.cyd:o.cyd;o.td=p.pos=="QB"?o.ptd+o.r
 o.share=p.pos=="RB"?o.scr:p.pos=="QB"?null:o.dom;
 o.ctot=p.pos=="QB"?C.pyd:p.pos=="RB"?C.ryd+C.cyd:C.cyd;return o}
 var COL={
-ALL:[["fr","Fantasy rank"],["cons","NFL rank"],["name","Player"],["kp","Kiper"],["cls","Class"],["htwt","Ht / Wt"],["yr","Season"],["tot","Yds"],["td","TD"],["ypg","Yds/G"],["share","Share"],["ctot","Career yds"]],
-QB:[["fr","Fantasy rank"],["cons","NFL rank"],["name","Player"],["kp","Kiper"],["cls","Class"],["htwt","Ht / Wt"],["yr","Season"],["cmp","Cmp%"],["pyd","Pass yds"],["ptd","TD"],["int","INT"],["ypa","YPA"],["ryd","Rush yds"],["rtd","Rush TD"],["ctot","Career pass yds"]],
-RB:[["fr","Fantasy rank"],["cons","NFL rank"],["name","Player"],["kp","Kiper"],["cls","Class"],["htwt","Ht / Wt"],["yr","Season"],["car","Car"],["ryd","Rush yds"],["ypc","YPC"],["rtd","Rush TD"],["rec","Rec"],["cyd","Rec yds"],["scr","Scrimmage share"],["ctot","Career yds"]],
-WR:[["fr","Fantasy rank"],["cons","NFL rank"],["name","Player"],["kp","Kiper"],["cls","Class"],["htwt","Ht / Wt"],["yr","Season"],["rec","Rec"],["cyd","Rec yds"],["ypr","YPR"],["ctd","Rec TD"],["ysh","Yds share"],["tsh","TD share"],["dom","Dominator"],["ctot","Career rec yds"]]};
+ALL:[["fr","Fantasy rank"],["cons","NFL rank"],["name","Player"],["kp","Kiper"],["cls","Yrs played"],["htwt","Ht / Wt"],["yr","Season"],["tot","Yds"],["td","TD"],["ypg","Yds/G"],["share","Share"],["ctot","Career yds"]],
+QB:[["fr","Fantasy rank"],["cons","NFL rank"],["name","Player"],["kp","Kiper"],["cls","Yrs played"],["htwt","Ht / Wt"],["yr","Season"],["cmp","Cmp%"],["pyd","Pass yds"],["ptd","TD"],["int","INT"],["ypa","YPA"],["ryd","Rush yds"],["rtd","Rush TD"],["ctot","Career pass yds"]],
+RB:[["fr","Fantasy rank"],["cons","NFL rank"],["name","Player"],["kp","Kiper"],["cls","Yrs played"],["htwt","Ht / Wt"],["yr","Season"],["car","Car"],["ryd","Rush yds"],["ypc","YPC"],["rtd","Rush TD"],["rec","Rec"],["cyd","Rec yds"],["scr","Scrimmage share"],["ctot","Career yds"]],
+WR:[["fr","Fantasy rank"],["cons","NFL rank"],["name","Player"],["kp","Kiper"],["cls","Yrs played"],["htwt","Ht / Wt"],["yr","Season"],["rec","Rec"],["cyd","Rec yds"],["ypr","YPR"],["ctd","Rec TD"],["ysh","Yds share"],["tsh","TD share"],["dom","Dominator"],["ctot","Career rec yds"]]};
 COL.TE=COL.WR;
 var TIP={fr:"Order among these fantasy prospects (by NFL rank; unranked prospects follow, by Kiper position rank). On a position tab, numbering restarts within that position.",cons:"Consensus overall big-board rank across all positions, including non-fantasy positions",kp:"Mel Kiper Jr. position rank (overall top-25 rank in parentheses)",share:"WR/TE: dominator rating; RB: scrimmage share",ypg:"Yards per team game, latest season",ctot:"All seasons since 2023",dom:"Average of yards share and TD share of the team's passing",scr:"Rushing + receiving yards ÷ team rushing + passing yards"};
 var PCT={cmp:1,ysh:1,tsh:1,dom:1,scr:1,share:1};
@@ -1126,7 +1126,7 @@ function f(k,v){if(v==null||v==="")return "–";if(PCT[k])return (v*100).toFixed
 function render(){if(!D)return;var C=COL[pos];
 var L=D.players.filter(function(p){return pos=="ALL"||p.pos==pos}).map(function(p){var o=derive(p);o.p=p;o.cons=p.cons;o.name=p.name;return o});
 L.slice().sort(function(a,b){return (a.cons||999)-(b.cons||999)||(a.p.kpos||99)-(b.p.kpos||99)}).forEach(function(o,i){o.fr=i+1});
-L.sort(function(a,b){var V=function(o){return sk=="kp"?o.p.kpos:sk=="htwt"?o.p.ht:sk=="cls"?o.p.cls:o[sk]},x=V(a),y=V(b);if(sk=="name")return sd*String(x).localeCompare(y);if(x==null||x==="")return 1;if(y==null||y==="")return -1;return sd*(x<y?-1:x>y?1:0)});
+L.sort(function(a,b){var V=function(o){return sk=="kp"?o.p.kpos:sk=="htwt"?o.p.ht:o[sk]},x=V(a),y=V(b);if(sk=="name")return sd*String(x).localeCompare(y);if(x==null||x==="")return 1;if(y==null||y==="")return -1;return sd*(x<y?-1:x>y?1:0)});
 $("drt").tHead.innerHTML="<tr class='cols'>"+C.map(function(c){return '<th data-k="'+c[0]+'" title="'+(TIP[c[0]]||"")+'"'+(c[0]==sk?' class="s"':"")+">"+c[1]+(c[0]==sk?(sd>0?" ▲":" ▼"):"")+"</th>"}).join("")+"</tr>";
 var have=D.players.some(function(p){return p.seasons&&p.seasons.length});
 $("drt").tBodies[0].innerHTML=L.map(function(o){var p=o.p;return "<tr>"+C.map(function(c){var k=c[0];
